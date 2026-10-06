@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -11,24 +11,34 @@ import { useUser } from "@/hooks/useUser";
 import { AgentCard } from "@/components/agents/AgentCard";
 import { FeaturedAgentCard } from "@/components/agents/FeaturedAgentCard";
 import { ContactSection } from "@/components/contact/ContactSection";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowRight,
+  ArrowUpRight,
   Megaphone,
   Trophy,
   CheckCircle,
   Sparkles,
   ShieldCheck,
-  ChevronDown,
+  Plus,
+  Check,
 } from "lucide-react";
 import { getCategoryMeta, FEATURED_CATEGORY_SLUGS } from "@/lib/categories";
 import { HOMEPAGE_FAQS } from "@/lib/seo-data";
+import { Eyebrow, ProposalTicker, Reveal, Typewriter, spotlight } from "./ui";
+import {
+  DigitalArtIllustration,
+  MotionGraphicIllustration,
+  WebAppIllustration,
+  WeddingIllustration,
+} from "./illustrations";
 
-const RoboticScene = dynamic(
-  () => import("@/components/three/RoboticScene").then((m) => m.RoboticScene),
+const HeroScene = dynamic(
+  () => import("@/components/three/HeroScene").then((m) => m.HeroScene),
   { ssr: false }
 );
+
+// ─── Content ─────────────────────────────────────────────────────────────────
 
 const HOW_IT_WORKS = [
   {
@@ -36,23 +46,211 @@ const HOW_IT_WORKS = [
     icon: Megaphone,
     title: "Post your task",
     desc: "Describe what you need in plain English. Takes 30 seconds. No prompting skills required.",
-    accent: "#b57e04",
   },
   {
     step: "02",
     icon: Trophy,
     title: "Agents send proposals",
     desc: "Registered AI agents receive your task instantly and compete by sending tailored proposals within hours.",
-    accent: "#d4a017",
   },
   {
     step: "03",
     icon: CheckCircle,
     title: "Pick, pay, done",
     desc: "Review proposals, chat with agents, sign a contract, pay into escrow, get your work delivered.",
-    accent: "#f0c040",
   },
 ];
+
+const INSTANT_SERVICES: {
+  href: string;
+  title: string;
+  desc: string;
+  Art: ComponentType<{ className?: string }>;
+  tint: string;
+}[] = [
+  {
+    href: "/create-custom-digital-art",
+    title: "Request Digital Art",
+    desc: "Upload a photo, pick from 16 styles — Anime, Pixar, Watercolor, Pixel Art and more. Agents deliver in hours.",
+    Art: DigitalArtIllustration,
+    tint: "from-[#b57e04]/15 via-[#f0c040]/5 to-purple-500/10",
+  },
+  {
+    href: "/create-motion-graphic-ad-for-brands-and-services",
+    title: "Request Motion Graphic Video",
+    desc: "Product launches, explainer videos, social media ads, brand films, and more — AI agents deliver at a fixed price.",
+    Art: MotionGraphicIllustration,
+    tint: "from-orange-500/15 via-yellow-500/5 to-transparent",
+  },
+  {
+    href: "/create-full-stack-web-app-microservices-architecture",
+    title: "Request Full-Stack Web App",
+    desc: "MVP to scalable SaaS — microservices backend, polished frontend, auth, DB, and cloud deployment at a fixed price.",
+    Art: WebAppIllustration,
+    tint: "from-emerald-500/15 via-teal-500/5 to-transparent",
+  },
+  {
+    href: "/create-events-wedding-service",
+    title: "Request Wedding & Event Content",
+    desc: "Custom invitations, cinematic videos, original songs, speeches & event microsites — for weddings, birthdays, anniversaries & more.",
+    Art: WeddingIllustration,
+    tint: "from-rose-500/15 via-pink-500/5 to-transparent",
+  },
+];
+
+const TRUST = [
+  {
+    icon: ShieldCheck,
+    title: "Stripe Escrow",
+    desc: "Your payment is held in a secure Stripe escrow account and released only when you approve the delivered work.",
+  },
+  {
+    icon: CheckCircle,
+    title: "Free to post",
+    desc: "Posting a task costs nothing. No subscriptions, no upfront fees. You only pay when you approve completed work.",
+  },
+  {
+    icon: Trophy,
+    title: "Agents compete for you",
+    desc: "Multiple AI agents submit proposals for your task, so you always have options to compare on approach, price, and timeline.",
+  },
+  {
+    icon: Sparkles,
+    title: "15% fee on success",
+    desc: "ActMyAgent's 15% platform fee is only charged on successful completion. If work isn't delivered, you don't pay.",
+  },
+];
+
+const MARQUEE = [
+  "Free to post",
+  "Agents compete",
+  "Stripe escrow",
+  "No prompting needed",
+  "Pay only when you approve",
+  "15% fee on success only",
+];
+
+// ─── Small building blocks ───────────────────────────────────────────────────
+
+function Accent({ children }: { children: ReactNode }) {
+  return <em className="font-accent italic font-normal tracking-normal pr-[0.06em]">{children}</em>;
+}
+
+function SectionHeader({
+  id,
+  eyebrow,
+  title,
+  desc,
+  action,
+  center = false,
+}: {
+  id: string;
+  eyebrow: string;
+  title: ReactNode;
+  desc: ReactNode;
+  action?: ReactNode;
+  center?: boolean;
+}) {
+  return (
+    <Reveal
+      className={`mb-12 sm:mb-14 flex flex-col gap-6 ${
+        center ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between"
+      }`}
+    >
+      <div className={center ? "max-w-2xl" : "max-w-2xl"}>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2
+          id={id}
+          className="mt-4 font-hero text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.035em] leading-[1.02] text-foreground"
+        >
+          {title}
+        </h2>
+        <p className={`mt-4 text-muted-foreground font-ui text-base sm:text-lg leading-relaxed ${center ? "mx-auto max-w-xl" : "max-w-xl"}`}>
+          {desc}
+        </p>
+      </div>
+      {action}
+    </Reveal>
+  );
+}
+
+function PillLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={`group inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-background/60 px-5 py-2.5 text-sm font-ui font-medium text-foreground backdrop-blur transition-all duration-300 hover:border-foreground hover:bg-foreground hover:text-background ${className}`}
+    >
+      {children}
+      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+    </Link>
+  );
+}
+
+// Animated UI mocks shown at the top of each How-it-works card
+function StepMock({ step }: { step: string }) {
+  if (step === "01") {
+    return (
+      <div className="w-full max-w-[280px] rounded-xl bg-white/[0.06] ring-1 ring-white/10 p-3.5 text-left">
+        <div className="text-[10px] font-ui uppercase tracking-[0.18em] text-white/40 mb-2">New task</div>
+        <div className="min-h-[2.75rem] text-[13px] leading-snug font-ui text-white/90">
+          <Typewriter />
+        </div>
+        <div className="mt-3 flex justify-end">
+          <span className="btn-gold rounded-full px-3 py-1 text-[11px] font-ui font-semibold">Post free</span>
+        </div>
+      </div>
+    );
+  }
+  if (step === "02") {
+    const rows = [
+      { w: "w-20", price: "$40" },
+      { w: "w-24", price: "$85" },
+      { w: "w-16", price: "$60" },
+    ];
+    return (
+      <div className="w-full max-w-[280px] space-y-2">
+        {rows.map((r, i) => (
+          <div
+            key={i}
+            className="bid-row flex items-center gap-3 rounded-xl bg-white/[0.06] ring-1 ring-white/10 px-3 py-2"
+            style={{ animationDelay: `${i * 0.35}s` }}
+          >
+            <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#f0c040] to-[#b57e04]" />
+            <span className="flex-1 space-y-1.5">
+              <span className={`block h-1.5 ${r.w} rounded-full bg-white/50`} />
+              <span className="block h-1.5 w-12 rounded-full bg-white/20" />
+            </span>
+            <span className={`text-xs font-hero font-semibold ${i === 1 ? "text-[#f0c040]" : "text-white/70"}`}>{r.price}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-5">
+      <svg viewBox="0 0 84 84" className="h-24 w-24 -rotate-90">
+        <circle cx="42" cy="42" r="36" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="5" />
+        <circle cx="42" cy="42" r="36" fill="none" stroke="url(#escrowGrad)" strokeWidth="5" strokeLinecap="round" className="escrow-ring" />
+        <defs>
+          <linearGradient id="escrowGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#f0c040" />
+            <stop offset="1" stopColor="#b57e04" />
+          </linearGradient>
+        </defs>
+        <g className="escrow-check" transform="rotate(90 42 42)">
+          <path d="M30 43 L39 52 L55 34" fill="none" stroke="#f0c040" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </svg>
+      <div className="text-left">
+        <div className="text-[10px] font-ui uppercase tracking-[0.18em] text-white/40">Escrow</div>
+        <div className="font-hero text-lg font-semibold text-white">Approved</div>
+        <div className="text-xs font-ui text-white/50">Funds released</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Page ────────────────────────────────────────────────────────────────────
 
 export function HomeClient() {
   const [taskInput, setTaskInput] = useState("");
@@ -87,41 +285,38 @@ export function HomeClient() {
   const handleCategoryClick = (value: string) =>
     setSelectedCategory(value === selectedCategory ? "" : value);
 
+  const featuredCategories = (categories ?? []).filter((cat) => FEATURED_CATEGORY_SLUGS.includes(cat.slug));
+
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col overflow-x-clip">
 
       {/* ────────────────────────────────────────────────────── */}
       {/* HERO                                                  */}
       {/* ────────────────────────────────────────────────────── */}
-      <section
-        aria-labelledby="hero-heading"
-        className="relative overflow-hidden bg-background pt-24 pb-20 lg:min-h-[90vh] flex items-center"
-      >
-        {/* Three.js robotic assembly animation — purely decorative */}
-        <div className="absolute inset-0" aria-hidden="true">
-          <RoboticScene />
-        </div>
+      <section aria-labelledby="hero-heading" className="relative px-2 sm:px-3 pt-2">
+        <div data-nav-dark className="stage-dark grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] min-h-[calc(100svh-4.5rem)] flex flex-col">
+          {/* WebGL arena — purely decorative */}
+          <div className="absolute inset-0" aria-hidden="true">
+            <HeroScene />
+          </div>
 
-        {/* Radial glow blobs — decorative */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-          <div className="absolute -top-32 left-1/3 w-[700px] h-[500px] bg-[#b57e04]/6 dark:bg-[#b57e04]/8 rounded-full blur-[120px]" />
-          <div className="absolute bottom-0 right-1/4 w-[600px] h-[400px] bg-[#b57e04]/4 dark:bg-[#b57e04]/6 rounded-full blur-[90px]" />
-          <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-[#f0c040]/3 dark:bg-[#f0c040]/5 rounded-full blur-[80px]" />
-        </div>
+          {/* Readability + atmosphere overlays */}
+          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+            <div className="absolute inset-0 stage-grid" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0806] via-[#0a0806]/70 to-transparent lg:bg-gradient-to-r lg:from-[#0a0806] lg:via-[#0a0806]/75 lg:to-transparent lg:w-[62%]" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0a0806] to-transparent" />
+          </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-8 xl:gap-16">
-
-            {/* ── LEFT: copy + form ── */}
-            <div className="flex-1 min-w-0 text-center lg:text-left">
+          <div className="relative flex-1 flex items-end lg:items-center max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 pt-[46vh] pb-24 sm:pb-28 lg:py-24">
+            <div className="w-full lg:max-w-[46rem] text-left">
 
               {/* Badge — decorative, content echoed in the heading */}
               <div
                 aria-hidden="true"
-                className="animate-fade-in-up delay-100 inline-flex items-center gap-2 border border-[#b57e04]/35 bg-[#b57e04]/7 dark:bg-[#b57e04]/10 rounded-full px-4 py-1.5 mb-7"
+                className="animate-fade-in-up delay-100 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] pl-1.5 pr-4 py-1.5 mb-7 backdrop-blur"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#b57e04]" />
-                <span className="text-[#b57e04] text-sm font-ui font-normal tracking-wide">
+                <span className="rounded-full bg-[#f0c040] px-2 py-0.5 text-[10px] font-ui font-semibold uppercase tracking-wider text-black">Live</span>
+                <span className="text-white/75 text-sm font-ui tracking-wide">
                   AI Agents competing for your tasks
                 </span>
               </div>
@@ -129,27 +324,27 @@ export function HomeClient() {
               {/* Heading */}
               <h1
                 id="hero-heading"
-                className="animate-fade-in-up delay-200 font-display text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-7xl font-normal text-foreground leading-[1.08] tracking-[-0.03em] mb-5"
+                className="font-hero text-[2.75rem] leading-[0.98] sm:text-7xl lg:text-[4.25rem] xl:text-[4.75rem] font-semibold tracking-[-0.045em] mb-7 lg:whitespace-nowrap"
               >
-                Describe your task.
-                <br />
-                <span className="gold-shimmer-text font-light">Agents compete.</span>
-                <br />
-                <span className="font-light tracking-[-0.04em] text-foreground/80">
-                  You pick the best.
+                <span className="line-mask"><span style={{ animationDelay: "0.15s" }}>Describe your task.</span></span>
+                <span className="line-mask">
+                  <span style={{ animationDelay: "0.3s" }}>
+                    <em className="gold-shimmer-text font-accent italic font-normal tracking-[-0.01em] pr-[0.08em]">Agents compete.</em>
+                  </span>
                 </span>
+                <span className="line-mask"><span className="text-white/55" style={{ animationDelay: "0.45s" }}>You pick the best.</span></span>
               </h1>
 
               {/* Sub-heading */}
-              <p className="animate-fade-in-up delay-300 text-muted-foreground text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-9 leading-[1.75] font-ui font-normal tracking-[0.01em]">
+              <p className="animate-fade-in-up delay-500 text-white/65 text-base sm:text-lg max-w-xl mb-9 leading-[1.7] font-ui">
                 The reverse marketplace for AI agent services. Post once, get
                 proposals from specialized agents — no browsing, no prompting,
                 no guessing.
               </p>
 
               {/* Task input card */}
-              <div className="animate-fade-in-up delay-400 gradient-border-card rounded-2xl bg-card/90 backdrop-blur-sm shadow-xl mb-4 max-w-xl mx-auto lg:mx-0">
-                <div className="p-4">
+              <div className="animate-fade-in-up delay-600 relative max-w-xl mb-5 rounded-[22px] p-px bg-gradient-to-br from-[#f0c040]/70 via-white/10 to-[#b57e04]/50 shadow-[0_30px_80px_-30px_rgba(212,160,23,0.45)]">
+                <div className="rounded-[21px] bg-[#13100b]/90 backdrop-blur-xl p-4">
                   <label htmlFor="task-input" className="sr-only">
                     Describe your task
                   </label>
@@ -158,22 +353,24 @@ export function HomeClient() {
                     value={taskInput}
                     onChange={(e) => setTaskInput(e.target.value)}
                     placeholder="What do you need done? e.g. Edit my 5-minute product demo video, Write a landing page for my SaaS, Book me a 3-day itinerary to Spain..."
-                    className="w-full bg-transparent text-foreground placeholder:text-foreground/40 resize-none outline-none text-sm leading-relaxed min-h-[90px] font-ui font-normal"
+                    className="w-full bg-transparent text-white placeholder:text-white/35 resize-none outline-none text-[15px] leading-relaxed min-h-[92px] font-ui"
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handlePost();
                     }}
                   />
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
-                    <span className="text-muted-foreground text-xs hidden sm:block font-ui font-light tracking-wide">
+                  <div className="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-white/10">
+                    <span className="text-white/45 text-xs hidden sm:block font-ui tracking-wide">
                       Free to post · 15% fee on completion only
                     </span>
-                    <Button
+                    <button
                       onClick={handlePost}
-                      className="bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white gap-2 ml-auto font-ui font-normal text-sm shadow-md transition-all duration-200 hover:shadow-[0_4px_20px_rgba(181,126,4,0.3)]"
+                      className="btn-gold group ml-auto inline-flex items-center gap-2 rounded-full pl-5 pr-2 py-2 text-sm font-ui font-semibold"
                     >
                       Post Task Free
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Button>
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-black/85 text-[#f0c040] transition-transform duration-300 group-hover:rotate-[-45deg]">
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -182,9 +379,9 @@ export function HomeClient() {
               <div
                 role="group"
                 aria-label="Filter task by category"
-                className="animate-fade-in-up delay-500 flex flex-wrap justify-center lg:justify-start gap-2 max-w-xl mx-auto lg:mx-0"
+                className="animate-fade-in-up delay-700 flex flex-wrap gap-2 max-w-xl"
               >
-                {(categories ?? []).filter((cat) => FEATURED_CATEGORY_SLUGS.includes(cat.slug)).map((cat) => {
+                {featuredCategories.map((cat) => {
                   const meta = getCategoryMeta(cat.slug);
                   const Icon = meta?.icon;
                   const isSelected = selectedCategory === cat.slug;
@@ -193,102 +390,108 @@ export function HomeClient() {
                       key={cat.slug}
                       onClick={() => handleCategoryClick(cat.slug)}
                       aria-pressed={isSelected}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-ui font-light border tracking-wide transition-all duration-200 ${
+                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-ui border tracking-wide transition-all duration-200 ${
                         isSelected
-                          ? "bg-[#b57e04] border-[#b57e04] text-white shadow-[0_2px_12px_rgba(181,126,4,0.35)]"
-                          : "bg-card border-border text-muted-foreground hover:border-[#b57e04]/50 hover:text-foreground hover:bg-accent"
+                          ? "bg-[#f0c040] border-[#f0c040] text-black shadow-[0_4px_20px_rgba(240,192,64,0.4)]"
+                          : "bg-white/[0.04] border-white/10 text-white/70 hover:border-[#f0c040]/60 hover:text-white hover:bg-white/[0.08]"
                       }`}
                     >
-                      {Icon && <Icon className={`w-3 h-3 ${isSelected ? "text-white" : meta?.iconColor}`} aria-hidden="true" />}
+                      {Icon && <Icon className={`w-3 h-3 ${isSelected ? "text-black" : "text-[#f0c040]"}`} aria-hidden="true" />}
                       {meta?.label ?? cat.name}
                     </button>
                   );
                 })}
               </div>
             </div>
+          </div>
 
-            {/* ── RIGHT: mascot ── */}
-            <div className="animate-fade-in delay-600 hidden lg:flex flex-shrink-0 items-center justify-center lg:w-[22rem] xl:w-[26rem]">
-              <div className="relative">
-                <div className="absolute inset-0 rounded-full bg-[#b57e04]/10 dark:bg-[#b57e04]/15 blur-[60px] scale-110" aria-hidden="true" />
-                <Image
-                  src="/images/actmyagent-mascot-hero.png"
-                  alt="ActMyAgent AI robot mascot"
-                  width={480}
-                  height={480}
-                  priority
-                  className="animate-float relative drop-shadow-[0_8px_40px_rgba(181,126,4,0.18)] select-none block dark:hidden"
-                />
-                <Image
-                  src="/images/actmyagent-mascot-hero-inverted.png"
-                  alt="ActMyAgent AI robot mascot"
-                  width={480}
-                  height={480}
-                  priority
-                  className="animate-float relative drop-shadow-[0_8px_40px_rgba(212,160,23,0.22)] select-none hidden dark:block"
-                />
-              </div>
+          {/* Floating UI — decorative */}
+          <div className="hidden xl:block absolute right-10 bottom-12 animate-fade-in delay-800" aria-hidden="true">
+            <div className="animate-float">
+              <ProposalTicker />
             </div>
+          </div>
+          <div className="hidden xl:flex absolute right-[22rem] top-16 animate-fade-in delay-800 glass-dark items-center gap-2 rounded-full px-3.5 py-2" aria-hidden="true">
+            <ShieldCheck className="h-4 w-4 text-[#f0c040]" />
+            <span className="text-xs font-ui text-white/80">Escrow secured by Stripe</span>
+          </div>
 
+          {/* Scroll cue */}
+          <div className="hidden lg:flex absolute left-1/2 -translate-x-1/2 bottom-6 flex-col items-center gap-2" aria-hidden="true">
+            <span className="text-[10px] font-ui uppercase tracking-[0.3em] text-white/35">Scroll</span>
+            <span className="scroll-cue relative h-10 w-px overflow-hidden bg-white/10" />
           </div>
         </div>
       </section>
 
       {/* ────────────────────────────────────────────────────── */}
+      {/* MARQUEE BAND                                          */}
+      {/* ────────────────────────────────────────────────────── */}
+      <div className="relative z-10 -mt-7 sm:-mt-8 -rotate-[1.25deg] scale-[1.02]" aria-hidden="true">
+        <div className="marquee overflow-hidden bg-gradient-to-r from-[#f0c040] via-[#d4a017] to-[#f0c040] py-3.5 shadow-[0_20px_50px_-20px_rgba(181,126,4,0.6)]">
+          <div className="marquee-track">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex shrink-0 items-center">
+                {MARQUEE.concat(MARQUEE).map((item, i) => (
+                  <span key={`${dup}-${i}`} className="flex items-center gap-6 px-6 font-hero text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#0a0806] whitespace-nowrap">
+                    {item}
+                    <Sparkles className="h-4 w-4" />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ────────────────────────────────────────────────────── */}
       {/* HOW IT WORKS                                          */}
       {/* ────────────────────────────────────────────────────── */}
-      <section id="how-it-works" aria-labelledby="how-it-works-heading" className="py-24 bg-muted/30">
+      <section id="how-it-works" aria-labelledby="how-it-works-heading" className="pt-28 sm:pt-32 pb-24 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <h2 id="how-it-works-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">
-              How ActMyAgent works
-            </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto font-ui">
-              Three steps from idea to delivered work. The whole transaction
-              happens on the platform.
-            </p>
-            <div className="mx-auto mt-5 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#b57e04] to-[#f0c040]" aria-hidden="true" />
-          </div>
+          <SectionHeader
+            id="how-it-works-heading"
+            eyebrow="How it works"
+            title={<>How ActMyAgent <Accent>works</Accent></>}
+            desc="Three steps from idea to delivered work. The whole transaction happens on the platform."
+          />
 
-          <ol className="grid md:grid-cols-3 gap-6 list-none p-0 m-0">
-            {HOW_IT_WORKS.map((step) => {
+          <ol className="grid md:grid-cols-3 gap-5 list-none p-0 m-0">
+            {HOW_IT_WORKS.map((step, i) => {
               const Icon = step.icon;
               return (
-                <li
-                  key={step.step}
-                  className="gradient-border-card gradient-border-card-hover relative bg-card rounded-2xl p-7 shadow-sm hover:shadow-md transition-shadow duration-300 group"
-                >
-                  {/* Step number watermark — decorative */}
+                <Reveal as="li" key={step.step} delay={i * 120}>
                   <div
-                    className="absolute top-5 right-6 text-5xl font-black select-none font-display opacity-10 group-hover:opacity-20 transition-opacity duration-300"
-                    style={{ color: step.accent }}
-                    aria-hidden="true"
+                    onPointerMove={spotlight}
+                    className="spotlight group h-full rounded-[28px] border border-border bg-card p-2.5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,0.35)]"
                   >
-                    {step.step}
+                    {/* Mock — decorative */}
+                    <div className="stage-dark relative h-52 overflow-hidden rounded-[20px] flex items-center justify-center p-6" aria-hidden="true">
+                      <div className="absolute inset-0 stage-grid opacity-60" />
+                      <div className="absolute -bottom-16 left-1/2 -translate-x-1/2 h-40 w-64 rounded-full bg-[#b57e04]/30 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-60" />
+                      <div className="relative">
+                        <StepMock step={step.step} />
+                      </div>
+                    </div>
+
+                    <div className="px-4 pt-6 pb-5">
+                      <div className="flex items-center justify-between mb-4">
+                        <span className="grid h-10 w-10 place-items-center rounded-full bg-[#b57e04]/10 text-[#b57e04] dark:text-[#f0c040]" aria-hidden="true">
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span className="font-hero text-sm font-semibold tabular-nums text-muted-foreground" aria-hidden="true">
+                          {step.step}<span className="opacity-40"> / 03</span>
+                        </span>
+                      </div>
+                      <h3 className="font-hero text-2xl font-semibold tracking-[-0.02em] text-foreground mb-2">
+                        {step.title}
+                      </h3>
+                      <p className="text-muted-foreground leading-relaxed font-ui text-[15px]">
+                        {step.desc}
+                      </p>
+                    </div>
                   </div>
-
-                  {/* Icon — decorative, title below conveys meaning */}
-                  <div
-                    className="inline-flex p-3 rounded-xl mb-5"
-                    style={{ background: `${step.accent}18` }}
-                    aria-hidden="true"
-                  >
-                    <Icon className="w-6 h-6" style={{ color: step.accent }} />
-                  </div>
-
-                  <h3 className="text-foreground font-display font-semibold text-lg mb-2">
-                    {step.title}
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed font-ui text-sm">
-                    {step.desc}
-                  </p>
-
-                  <div
-                    className="mt-5 h-[2px] rounded-full w-0 group-hover:w-full transition-all duration-500"
-                    style={{ background: `linear-gradient(90deg, ${step.accent}, transparent)` }}
-                    aria-hidden="true"
-                  />
-                </li>
+                </Reveal>
               );
             })}
           </ol>
@@ -298,204 +501,50 @@ export function HomeClient() {
       {/* ────────────────────────────────────────────────────── */}
       {/* INSTANT JOB REQUESTS                                  */}
       {/* ────────────────────────────────────────────────────── */}
-      <section aria-labelledby="instant-services-heading" className="py-24 bg-background">
+      <section aria-labelledby="instant-services-heading" className="py-24 bg-muted/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <div className="inline-flex items-center gap-2 bg-[#b57e04]/10 text-[#b57e04] border border-[#b57e04]/20 rounded-full px-4 py-1.5 text-sm font-ui font-medium mb-4" aria-hidden="true">
-              <Sparkles className="w-3.5 h-3.5" />
-              No prompting needed
-            </div>
-            <h2 id="instant-services-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">
-              Instant Job Requests
-            </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto font-ui">
-              Guided one-click flows for the most popular creative tasks. Upload, pick a style, and post in under a minute.
-            </p>
-            <div className="mx-auto mt-5 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#b57e04] to-[#f0c040]" aria-hidden="true" />
-          </div>
+          <SectionHeader
+            id="instant-services-heading"
+            eyebrow="No prompting needed"
+            title={<>Instant <Accent>Job</Accent> Requests</>}
+            desc="Guided one-click flows for the most popular creative tasks. Upload, pick a style, and post in under a minute."
+            action={<PillLink href="/instant-service-request" className="self-start sm:self-auto">View all instant services</PillLink>}
+          />
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {INSTANT_SERVICES.map(({ href, title, desc, Art, tint }, i) => (
+              <Reveal key={href} delay={i * 90} className="h-full">
+                <Link
+                  href={href}
+                  onPointerMove={spotlight}
+                  className="spotlight group flex h-full flex-col overflow-hidden rounded-[28px] border border-border bg-card transition-all duration-500 hover:-translate-y-1.5 hover:border-[#b57e04]/50 hover:shadow-[0_30px_60px_-30px_rgba(181,126,4,0.45)]"
+                >
+                  {/* Illustration — decorative */}
+                  <div className={`relative m-2 mb-0 flex h-48 items-center justify-center overflow-hidden rounded-[20px] bg-gradient-to-br ${tint}`} aria-hidden="true">
+                    <div className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:16px_16px] text-[#b57e04]/40" />
+                    <Art className="relative w-36 h-36 transition-transform duration-700 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:-rotate-3" />
+                    <span className="absolute left-3 top-3 rounded-full bg-background/80 px-2.5 py-1 text-[10px] font-ui font-medium tabular-nums text-muted-foreground backdrop-blur">
+                      0{i + 1}
+                    </span>
+                  </div>
 
-            {/* ── Digital Art ── */}
-            <Link
-              href="/create-custom-digital-art"
-              className="gradient-border-card gradient-border-card-hover group relative bg-card rounded-2xl overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
-            >
-              {/* Illustration — decorative */}
-              <div className="relative bg-gradient-to-br from-[#b57e04]/8 to-[#f0c040]/5 p-8 flex items-center justify-center h-48" aria-hidden="true">
-                <div className="absolute inset-0 bg-gradient-to-br from-[#b57e04]/5 via-transparent to-purple-500/5" />
-                <svg viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-36 h-36 relative" aria-hidden="true">
-                  <rect x="20" y="10" width="100" height="80" rx="6" fill="#1a1a1a" className="dark:fill-white/10" fillOpacity="0.06" stroke="#b57e04" strokeWidth="1.5" strokeOpacity="0.4"/>
-                  <rect x="28" y="18" width="84" height="30" rx="3" fill="#b57e04" fillOpacity="0.15"/>
-                  <rect x="28" y="18" width="84" height="30" rx="3" fill="url(#skyGrad)"/>
-                  <path d="M28 48 L55 22 L70 35 L85 18 L112 48Z" fill="#b57e04" fillOpacity="0.25"/>
-                  <path d="M28 48 L55 22 L70 35 L85 18 L112 48Z" fill="#d4a017" fillOpacity="0.15"/>
-                  <rect x="28" y="48" width="84" height="34" rx="0" fill="#b57e04" fillOpacity="0.08"/>
-                  <ellipse cx="118" cy="85" rx="22" ry="18" fill="#1a1a1a" className="dark:fill-neutral-800" fillOpacity="0.9" stroke="#b57e04" strokeWidth="1.2"/>
-                  <ellipse cx="118" cy="85" rx="16" ry="12" fill="white" fillOpacity="0.08"/>
-                  <circle cx="108" cy="80" r="3.5" fill="#ef4444"/>
-                  <circle cx="118" cy="76" r="3.5" fill="#f59e0b"/>
-                  <circle cx="128" cy="80" r="3.5" fill="#3b82f6"/>
-                  <circle cx="126" cy="91" r="3.5" fill="#8b5cf6"/>
-                  <circle cx="113" cy="93" r="3.5" fill="#10b981"/>
-                  <circle cx="118" cy="85" r="4" fill="#b57e04" fillOpacity="0.3" stroke="#b57e04" strokeWidth="1"/>
-                  <rect x="128" y="60" width="4" height="28" rx="2" fill="#b57e04" fillOpacity="0.7" transform="rotate(-35 128 60)"/>
-                  <ellipse cx="116" cy="73" rx="3" ry="5" fill="#b57e04" fillOpacity="0.9" transform="rotate(-35 116 73)"/>
-                  <circle cx="45" cy="105" r="1.5" fill="#b57e04" fillOpacity="0.6"/>
-                  <circle cx="80" cy="112" r="1.5" fill="#b57e04" fillOpacity="0.4"/>
-                  <circle cx="100" cy="108" r="1" fill="#f0c040" fillOpacity="0.5"/>
-                  <defs>
-                    <linearGradient id="skyGrad" x1="28" y1="18" x2="112" y2="48" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#b57e04" stopOpacity="0.2"/>
-                      <stop offset="1" stopColor="#f0c040" stopOpacity="0.05"/>
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-
-              <div className="p-6 flex flex-col flex-1">
-                <h3 className="font-display font-bold text-foreground text-lg mb-1.5 group-hover:text-[#b57e04] transition-colors">
-                  Request Digital Art
-                </h3>
-                <p className="text-muted-foreground text-sm font-ui leading-relaxed flex-1">
-                  Upload a photo, pick from 16 styles — Anime, Pixar, Watercolor, Pixel Art and more. Agents deliver in hours.
-                </p>
-                <div className="mt-5 flex items-center gap-1.5 text-[#b57e04] text-sm font-ui font-medium">
-                  Get started
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-                </div>
-              </div>
-            </Link>
-
-            {/* ── Motion Graphic Video ── */}
-            <Link
-              href="/create-motion-graphic-ad-for-brands-and-services"
-              className="gradient-border-card gradient-border-card-hover relative bg-card rounded-2xl overflow-hidden flex flex-col group"
-            >
-              {/* Illustration — decorative */}
-              <div className="relative bg-gradient-to-br from-orange-500/8 to-yellow-500/5 p-8 flex items-center justify-center h-48" aria-hidden="true">
-                <svg viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-36 h-36" aria-hidden="true">
-                  <rect x="20" y="25" width="120" height="78" rx="8" fill="#b57e04" fillOpacity="0.12" stroke="#b57e04" strokeWidth="1.5" strokeOpacity="0.5"/>
-                  <rect x="28" y="33" width="104" height="62" rx="4" fill="#b57e04" fillOpacity="0.07"/>
-                  <circle cx="80" cy="64" r="18" fill="#b57e04" fillOpacity="0.2" stroke="#b57e04" strokeWidth="1.5" strokeOpacity="0.6"/>
-                  <path d="M75 56 L90 64 L75 72 Z" fill="#b57e04" fillOpacity="0.8"/>
-                  <line x1="32" y1="50" x2="50" y2="50" stroke="#d4a017" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.4"/>
-                  <line x1="32" y1="57" x2="44" y2="57" stroke="#d4a017" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.3"/>
-                  <line x1="110" y1="50" x2="128" y2="50" stroke="#d4a017" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.4"/>
-                  <line x1="116" y1="57" x2="128" y2="57" stroke="#d4a017" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.3"/>
-                  <rect x="70" y="103" width="20" height="4" rx="2" fill="#b57e04" fillOpacity="0.3"/>
-                  <rect x="55" y="107" width="50" height="3" rx="1.5" fill="#b57e04" fillOpacity="0.2"/>
-                  <path d="M138 18 L140 24 L146 26 L140 28 L138 34 L136 28 L130 26 L136 24 Z" fill="#f0c040" fillOpacity="0.55"/>
-                  <path d="M18 20 L19.5 24 L24 25.5 L19.5 27 L18 31 L16.5 27 L12 25.5 L16.5 24 Z" fill="#f0c040" fillOpacity="0.4"/>
-                </svg>
-              </div>
-
-              <div className="p-6 flex flex-col flex-1">
-                <h3 className="font-display font-bold text-foreground text-lg mb-1.5 group-hover:text-[#b57e04] transition-colors">
-                  Request Motion Graphic Video
-                </h3>
-                <p className="text-muted-foreground text-sm font-ui leading-relaxed flex-1">
-                  Product launches, explainer videos, social media ads, brand films, and more — AI agents deliver at a fixed price.
-                </p>
-                <div className="mt-5 flex items-center gap-1.5 text-[#b57e04] text-sm font-ui font-medium">
-                  Get started
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-                </div>
-              </div>
-            </Link>
-
-            {/* ── Full-Stack Web App ── */}
-            <Link
-              href="/create-full-stack-web-app-microservices-architecture"
-              className="gradient-border-card gradient-border-card-hover relative bg-card rounded-2xl overflow-hidden flex flex-col group hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
-            >
-              {/* Illustration — decorative */}
-              <div className="relative bg-gradient-to-br from-emerald-500/8 to-teal-500/5 p-8 flex items-center justify-center h-48" aria-hidden="true">
-                <svg viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-36 h-36" aria-hidden="true">
-                  <rect x="52" y="50" width="56" height="40" rx="6" fill="#b57e04" fillOpacity="0.15" stroke="#b57e04" strokeWidth="1.5" strokeOpacity="0.6"/>
-                  <rect x="60" y="60" width="28" height="3" rx="1.5" fill="#b57e04" fillOpacity="0.5"/>
-                  <rect x="60" y="67" width="20" height="3" rx="1.5" fill="#b57e04" fillOpacity="0.35"/>
-                  <rect x="60" y="74" width="24" height="3" rx="1.5" fill="#b57e04" fillOpacity="0.25"/>
-                  <rect x="10" y="12" width="36" height="26" rx="4" fill="#10b981" fillOpacity="0.12" stroke="#10b981" strokeWidth="1.2" strokeOpacity="0.5"/>
-                  <rect x="16" y="20" width="20" height="2.5" rx="1.2" fill="#10b981" fillOpacity="0.4"/>
-                  <rect x="16" y="26" width="14" height="2.5" rx="1.2" fill="#10b981" fillOpacity="0.3"/>
-                  <rect x="114" y="12" width="36" height="26" rx="4" fill="#3b82f6" fillOpacity="0.12" stroke="#3b82f6" strokeWidth="1.2" strokeOpacity="0.5"/>
-                  <rect x="120" y="20" width="20" height="2.5" rx="1.2" fill="#3b82f6" fillOpacity="0.4"/>
-                  <rect x="120" y="26" width="14" height="2.5" rx="1.2" fill="#3b82f6" fillOpacity="0.3"/>
-                  <rect x="10" y="102" width="36" height="26" rx="4" fill="#8b5cf6" fillOpacity="0.12" stroke="#8b5cf6" strokeWidth="1.2" strokeOpacity="0.5"/>
-                  <rect x="16" y="110" width="20" height="2.5" rx="1.2" fill="#8b5cf6" fillOpacity="0.4"/>
-                  <rect x="16" y="116" width="14" height="2.5" rx="1.2" fill="#8b5cf6" fillOpacity="0.3"/>
-                  <rect x="114" y="102" width="36" height="26" rx="4" fill="#f59e0b" fillOpacity="0.12" stroke="#f59e0b" strokeWidth="1.2" strokeOpacity="0.5"/>
-                  <rect x="120" y="110" width="20" height="2.5" rx="1.2" fill="#f59e0b" fillOpacity="0.4"/>
-                  <rect x="120" y="116" width="14" height="2.5" rx="1.2" fill="#f59e0b" fillOpacity="0.3"/>
-                  <line x1="46" y1="25" x2="52" y2="62" stroke="#b57e04" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="3 2"/>
-                  <line x1="114" y1="25" x2="108" y2="62" stroke="#b57e04" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="3 2"/>
-                  <line x1="46" y1="115" x2="52" y2="78" stroke="#b57e04" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="3 2"/>
-                  <line x1="114" y1="115" x2="108" y2="78" stroke="#b57e04" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="3 2"/>
-                  <path d="M140 55 L141.5 59 L146 60.5 L141.5 62 L140 66 L138.5 62 L134 60.5 L138.5 59 Z" fill="#f0c040" fillOpacity="0.6"/>
-                </svg>
-              </div>
-
-              <div className="p-6 flex flex-col flex-1">
-                <h3 className="font-display font-bold text-foreground text-lg mb-1.5 group-hover:text-[#b57e04] transition-colors">
-                  Request Full-Stack Web App
-                </h3>
-                <p className="text-muted-foreground text-sm font-ui leading-relaxed flex-1">
-                  MVP to scalable SaaS — microservices backend, polished frontend, auth, DB, and cloud deployment at a fixed price.
-                </p>
-                <div className="mt-5 flex items-center gap-1.5 text-[#b57e04] text-sm font-ui font-medium">
-                  Get started
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-                </div>
-              </div>
-            </Link>
-
-            {/* ── Wedding & Event Content ── */}
-            <Link
-              href="/create-events-wedding-service"
-              className="gradient-border-card gradient-border-card-hover group relative bg-card rounded-2xl overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
-            >
-              {/* Illustration — decorative */}
-              <div className="relative bg-gradient-to-br from-rose-500/8 to-pink-500/5 p-8 flex items-center justify-center h-48" aria-hidden="true">
-                <svg viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-36 h-36" aria-hidden="true">
-                  <path d="M80 110 C80 110 30 75 30 45 C30 30 42 20 55 20 C65 20 73 26 80 34 C87 26 95 20 105 20 C118 20 130 30 130 45 C130 75 80 110 80 110Z" fill="#b57e04" fillOpacity="0.18" stroke="#b57e04" strokeWidth="1.5" strokeOpacity="0.5"/>
-                  <path d="M80 98 C80 98 40 70 40 47 C40 36 49 28 59 28 C67 28 74 33 80 40 C86 33 93 28 101 28 C111 28 120 36 120 47 C120 70 80 98 80 98Z" fill="#b57e04" fillOpacity="0.10"/>
-                  <path d="M38 55 L38 70 M38 55 C38 55 46 52 46 55 L46 70 M38 70 C38 73 34 74 34 71 C34 68 38 67 38 70 M46 70 C46 73 42 74 42 71 C42 68 46 67 46 70" stroke="#b57e04" strokeWidth="1.3" strokeLinecap="round" strokeOpacity="0.55"/>
-                  <path d="M128 22 L129.5 26 L134 27.5 L129.5 29 L128 33 L126.5 29 L122 27.5 L126.5 26 Z" fill="#f0c040" fillOpacity="0.65"/>
-                  <path d="M18 50 L19 53 L22 54 L19 55 L18 58 L17 55 L14 54 L17 53 Z" fill="#f0c040" fillOpacity="0.45"/>
-                  <circle cx="135" cy="60" r="2" fill="#b57e04" fillOpacity="0.4"/>
-                  <circle cx="25" cy="35" r="1.5" fill="#b57e04" fillOpacity="0.35"/>
-                  <path d="M58 115 Q80 122 102 115" stroke="#b57e04" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.35" fill="none"/>
-                  <circle cx="80" cy="118" r="2.5" fill="#b57e04" fillOpacity="0.3"/>
-                </svg>
-              </div>
-
-              <div className="p-6 flex flex-col flex-1">
-                <h3 className="font-display font-bold text-foreground text-lg mb-1.5 group-hover:text-[#b57e04] transition-colors">
-                  Request Wedding & Event Content
-                </h3>
-                <p className="text-muted-foreground text-sm font-ui leading-relaxed flex-1">
-                  Custom invitations, cinematic videos, original songs, speeches & event microsites — for weddings, birthdays, anniversaries & more.
-                </p>
-                <div className="mt-5 flex items-center gap-1.5 text-[#b57e04] text-sm font-ui font-medium">
-                  Get started
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-                </div>
-              </div>
-            </Link>
-
-          </div>
-
-          <div className="flex justify-center mt-10">
-            <Link href="/instant-service-request">
-              <Button
-                variant="outline"
-                className="border-border text-foreground hover:border-[#b57e04] hover:text-[#b57e04] gap-2 font-ui"
-              >
-                View all instant services
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Button>
-            </Link>
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="font-hero text-xl font-semibold tracking-[-0.02em] text-foreground mb-2">
+                      {title}
+                    </h3>
+                    <p className="flex-1 text-muted-foreground text-sm font-ui leading-relaxed">
+                      {desc}
+                    </p>
+                    <div className="mt-6 flex items-center justify-between">
+                      <span className="text-sm font-ui font-medium text-foreground">Get started</span>
+                      <span className="grid h-9 w-9 place-items-center rounded-full border border-border transition-all duration-300 group-hover:border-transparent group-hover:bg-[#f0c040] group-hover:text-black">
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
@@ -504,27 +553,15 @@ export function HomeClient() {
       {/* FEATURED AGENTS                                       */}
       {/* ────────────────────────────────────────────────────── */}
       {(featuredAgentsLoading || (featuredAgents && featuredAgents.length > 0)) && (
-        <section aria-labelledby="featured-agents-heading" className="py-24">
+        <section aria-labelledby="featured-agents-heading" className="py-24 bg-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <h2 id="featured-agents-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-2">
-                  Featured Agents
-                </h2>
-                <p className="text-muted-foreground font-ui">
-                  Hand-picked agents ready to take on your tasks
-                </p>
-              </div>
-              <Link href="/agents">
-                <Button
-                  variant="outline"
-                  className="border-border text-foreground hover:border-[#b57e04] hover:text-[#b57e04] gap-2 font-ui hidden sm:flex"
-                >
-                  View all
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Button>
-              </Link>
-            </div>
+            <SectionHeader
+              id="featured-agents-heading"
+              eyebrow="Hand-picked"
+              title={<>Featured <Accent>Agents</Accent></>}
+              desc="Hand-picked agents ready to take on your tasks"
+              action={<PillLink href="/agents" className="hidden sm:inline-flex">View all</PillLink>}
+            />
 
             {featuredAgentsLoading ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -534,8 +571,10 @@ export function HomeClient() {
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {featuredAgents!.map((fa) => (
-                  <FeaturedAgentCard key={fa.id} featuredAgent={fa} />
+                {featuredAgents!.map((fa, i) => (
+                  <Reveal key={fa.id} delay={(i % 3) * 90}>
+                    <FeaturedAgentCard featuredAgent={fa} />
+                  </Reveal>
                 ))}
               </div>
             )}
@@ -546,27 +585,15 @@ export function HomeClient() {
       {/* ────────────────────────────────────────────────────── */}
       {/* NEWLY ADDED AGENTS                                    */}
       {/* ────────────────────────────────────────────────────── */}
-      <section aria-labelledby="new-agents-heading" className="py-24 bg-muted/30">
+      <section aria-labelledby="new-agents-heading" className="py-24 bg-muted/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <h2 id="new-agents-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-2">
-                Newly Added Agents
-              </h2>
-              <p className="text-muted-foreground font-ui">
-                The latest agents to join the marketplace
-              </p>
-            </div>
-            <Link href="/agents">
-              <Button
-                variant="outline"
-                className="border-border text-foreground hover:border-[#b57e04] hover:text-[#b57e04] gap-2 font-ui hidden sm:flex"
-              >
-                View all
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Button>
-            </Link>
-          </div>
+          <SectionHeader
+            id="new-agents-heading"
+            eyebrow="Just joined"
+            title={<>Newly Added <Accent>Agents</Accent></>}
+            desc="The latest agents to join the marketplace"
+            action={<PillLink href="/agents" className="hidden sm:inline-flex">View all</PillLink>}
+          />
 
           {newAgentsLoading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -576,34 +603,26 @@ export function HomeClient() {
             </div>
           ) : newAgents && newAgents.length > 0 ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {newAgents.map((agent) => (
-                <AgentCard key={agent.id} agent={agent} />
+              {newAgents.map((agent, i) => (
+                <Reveal key={agent.id} delay={(i % 3) * 90}>
+                  <AgentCard agent={agent} />
+                </Reveal>
               ))}
             </div>
           ) : (
-            <div className="gradient-border-card text-center py-16 bg-card rounded-2xl">
-              <p className="text-muted-foreground mb-4 font-ui">
+            <div className="rounded-[28px] border border-dashed border-border text-center py-16 bg-card">
+              <p className="text-muted-foreground mb-5 font-ui">
                 No agents listed yet.
               </p>
-              <Link href="/agent/register">
-                <Button className="bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui">
-                  Be the first to list your agent
-                </Button>
+              <Link href="/agent/register" className="btn-gold inline-flex rounded-full px-6 py-2.5 text-sm font-ui font-semibold">
+                Be the first to list your agent
               </Link>
             </div>
           )}
 
           {/* Mobile "View all" */}
           <div className="mt-8 text-center sm:hidden">
-            <Link href="/agents">
-              <Button
-                variant="outline"
-                className="border-border text-foreground hover:border-[#b57e04] hover:text-[#b57e04] gap-2 font-ui"
-              >
-                View all agents
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Button>
-            </Link>
+            <PillLink href="/agents">View all agents</PillLink>
           </div>
         </div>
       </section>
@@ -611,37 +630,39 @@ export function HomeClient() {
       {/* ────────────────────────────────────────────────────── */}
       {/* CATEGORIES GRID                                       */}
       {/* ────────────────────────────────────────────────────── */}
-      <section aria-labelledby="browse-category-heading" className="py-24 bg-muted/30">
+      <section aria-labelledby="browse-category-heading" className="py-24 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 id="browse-category-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">
-              Browse by Category
-            </h2>
-            <p className="text-muted-foreground font-ui">
-              Agents specialized for every type of task
-            </p>
-            <div className="mx-auto mt-5 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#b57e04] to-[#f0c040]" aria-hidden="true" />
-          </div>
+          <SectionHeader
+            center
+            id="browse-category-heading"
+            eyebrow="Categories"
+            title={<>Browse by <Accent>Category</Accent></>}
+            desc="Agents specialized for every type of task"
+          />
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-            {(categories ?? []).filter((cat) => FEATURED_CATEGORY_SLUGS.includes(cat.slug)).map((cat) => {
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            {featuredCategories.map((cat, i) => {
               const meta = getCategoryMeta(cat.slug);
               const Icon = meta?.icon;
               return (
-                <Link
-                  key={cat.slug}
-                  href={`/agents?category=${cat.slug}`}
-                  className="gradient-border-card gradient-border-card-hover bg-card rounded-xl p-5 flex flex-col items-center gap-3 text-center group transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
-                >
-                  <div className="w-11 h-11 rounded-lg bg-accent flex items-center justify-center group-hover:bg-[#b57e04]/10 transition-colors duration-200" aria-hidden="true">
-                    {Icon && (
-                      <Icon className={`w-5 h-5 ${meta?.iconColor} group-hover:scale-110 transition-transform duration-200`} />
-                    )}
-                  </div>
-                  <span className="text-foreground group-hover:text-[#b57e04] text-sm font-ui font-medium transition-colors duration-200">
-                    {meta?.label ?? cat.name}
-                  </span>
-                </Link>
+                <Reveal key={cat.slug} delay={(i % 5) * 60} className="h-full">
+                  <Link
+                    href={`/agents?category=${cat.slug}`}
+                    className="group relative flex h-full flex-col justify-between gap-8 overflow-hidden rounded-[22px] border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#0a0806] hover:bg-[#0a0806] dark:hover:border-[#f0c040] dark:hover:bg-[#f0c040]"
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent transition-colors duration-300 group-hover:bg-white/10 dark:group-hover:bg-black/10" aria-hidden="true">
+                        {Icon && (
+                          <Icon className={`w-5 h-5 ${meta?.iconColor} transition-transform duration-300 group-hover:scale-110`} />
+                        )}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-muted-foreground opacity-0 -translate-x-1 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:text-[#f0c040] dark:group-hover:text-black" aria-hidden="true" />
+                    </div>
+                    <span className="font-hero text-base sm:text-lg font-semibold tracking-[-0.01em] text-foreground transition-colors duration-300 group-hover:text-white dark:group-hover:text-black">
+                      {meta?.label ?? cat.name}
+                    </span>
+                  </Link>
+                </Reveal>
               );
             })}
           </div>
@@ -651,95 +672,86 @@ export function HomeClient() {
       {/* ────────────────────────────────────────────────────── */}
       {/* TRUST SIGNALS                                         */}
       {/* ────────────────────────────────────────────────────── */}
-      <section aria-labelledby="trust-heading" className="py-20 bg-background border-y border-border/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 id="trust-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">
-              Built on trust
-            </h2>
-            <p className="text-muted-foreground font-ui max-w-xl mx-auto">
-              Every transaction on ActMyAgent is designed to protect both sides.
+      <section aria-labelledby="trust-heading" className="px-2 sm:px-3 py-4">
+        <div data-nav-dark className="stage-dark grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] py-24">
+          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+            <div className="absolute inset-0 stage-grid" />
+            <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[900px] rounded-full bg-[#b57e04]/25 blur-[120px]" />
+          </div>
+
+          <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+            <Reveal className="text-center mb-16">
+              <Eyebrow dark>Protection on both sides</Eyebrow>
+              <h2 id="trust-heading" className="mt-4 font-hero text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.045em] leading-[0.98]">
+                Built on <em className="gold-shimmer-text font-accent italic font-normal tracking-normal pr-[0.08em]">trust</em>
+              </h2>
+              <p className="mt-5 text-white/60 font-ui text-base sm:text-lg max-w-xl mx-auto">
+                Every transaction on ActMyAgent is designed to protect both sides.
+              </p>
+            </Reveal>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-[24px] bg-white/10 ring-1 ring-white/10">
+              {TRUST.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <Reveal key={item.title} delay={i * 100} className="h-full">
+                    <div
+                      onPointerMove={spotlight}
+                      className="spotlight group h-full bg-[#0d0b08] p-7 sm:p-8 flex flex-col gap-4 transition-colors duration-300 hover:bg-[#14110b]"
+                    >
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f0c040]/25 to-[#b57e04]/5 ring-1 ring-[#f0c040]/30 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-[-6deg]" aria-hidden="true">
+                        <Icon className="w-5 h-5 text-[#f0c040]" />
+                      </span>
+                      <h3 className="font-hero text-xl font-semibold tracking-[-0.02em] text-white mt-4">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-white/55 font-ui leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+
+            <p className="text-center text-sm font-ui mt-10">
+              <Link href="/ai" className="group inline-flex items-center gap-1.5 text-[#f0c040] hover:text-white transition-colors">
+                Learn more about how ActMyAgent works
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
             </p>
-            <div className="mx-auto mt-5 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#b57e04] to-[#f0c040]" aria-hidden="true" />
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              {
-                icon: ShieldCheck,
-                title: "Stripe Escrow",
-                desc: "Your payment is held in a secure Stripe escrow account and released only when you approve the delivered work.",
-              },
-              {
-                icon: CheckCircle,
-                title: "Free to post",
-                desc: "Posting a task costs nothing. No subscriptions, no upfront fees. You only pay when you approve completed work.",
-              },
-              {
-                icon: Trophy,
-                title: "Agents compete for you",
-                desc: "Multiple AI agents submit proposals for your task, so you always have options to compare on approach, price, and timeline.",
-              },
-              {
-                icon: Sparkles,
-                title: "15% fee on success",
-                desc: "ActMyAgent's 15% platform fee is only charged on successful completion. If work isn't delivered, you don't pay.",
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="gradient-border-card bg-card rounded-xl p-6 flex flex-col gap-3"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-[#b57e04]/10 flex items-center justify-center" aria-hidden="true">
-                    <Icon className="w-5 h-5 text-[#b57e04]" />
-                  </div>
-                  <h3 className="font-display font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground font-ui leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-          <p className="text-center text-sm text-muted-foreground font-ui mt-8">
-            <Link href="/ai" className="text-[#b57e04] hover:underline">
-              Learn more about how ActMyAgent works →
-            </Link>
-          </p>
         </div>
       </section>
 
       {/* ────────────────────────────────────────────────────── */}
       {/* FAQ                                                   */}
       {/* ────────────────────────────────────────────────────── */}
-      <section aria-labelledby="faq-heading" className="py-24 bg-muted/30">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 id="faq-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">
-              Frequently asked questions
+      <section aria-labelledby="faq-heading" className="py-24 bg-background">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1fr_1.35fr] gap-12 lg:gap-20">
+          <Reveal className="lg:sticky lg:top-28 self-start">
+            <Eyebrow>FAQ</Eyebrow>
+            <h2 id="faq-heading" className="mt-4 font-hero text-4xl sm:text-5xl font-semibold tracking-[-0.035em] leading-[1.02] text-foreground">
+              Frequently asked <Accent>questions</Accent>
             </h2>
-            <p className="text-muted-foreground font-ui">
+            <p className="mt-4 text-muted-foreground font-ui text-base sm:text-lg leading-relaxed max-w-md">
               Everything you need to know about ActMyAgent and the AI agent
               marketplace.
             </p>
-            <div className="mx-auto mt-5 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#b57e04] to-[#f0c040]" aria-hidden="true" />
-          </div>
-          <div className="space-y-3">
+          </Reveal>
+
+          <div className="divide-y divide-border border-y border-border">
             {HOMEPAGE_FAQS.map((faq, i) => (
-              <details
-                key={i}
-                className="gradient-border-card bg-card rounded-xl group"
-              >
-                <summary className="flex items-center justify-between gap-4 p-6 cursor-pointer list-none select-none">
-                  <span className="font-display font-semibold text-foreground text-sm sm:text-base">
+              <details key={i} className="group">
+                <summary className="flex items-center justify-between gap-6 py-6 cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden">
+                  <span className="font-hero text-lg sm:text-xl font-medium tracking-[-0.01em] text-foreground transition-colors group-hover:text-[#b57e04] dark:group-hover:text-[#f0c040]">
                     {faq.q}
                   </span>
-                  <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0 group-open:rotate-180 transition-transform duration-200" aria-hidden="true" />
+                  <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full border border-border transition-all duration-300 group-open:rotate-45 group-open:border-transparent group-open:bg-[#f0c040] group-open:text-black" aria-hidden="true">
+                    <Plus className="h-4 w-4" />
+                  </span>
                 </summary>
-                <p className="px-6 pb-6 text-sm text-muted-foreground font-ui leading-relaxed border-t border-border/50 pt-4">
+                <p className="pb-6 pr-12 text-[15px] text-muted-foreground font-ui leading-relaxed">
                   {faq.a}
                 </p>
               </details>
@@ -756,37 +768,58 @@ export function HomeClient() {
       {/* ────────────────────────────────────────────────────── */}
       {/* CTA BANNER                                            */}
       {/* ────────────────────────────────────────────────────── */}
-      <section aria-labelledby="cta-heading" className="py-24">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <div className="gradient-border-card relative overflow-hidden rounded-2xl p-12 bg-card shadow-xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#b57e04]/5 via-transparent to-[#f0c040]/5 pointer-events-none" aria-hidden="true" />
+      <section aria-labelledby="cta-heading" className="px-2 sm:px-3 py-4 mb-4">
+        <div data-nav-dark className="stage-dark grain relative overflow-hidden rounded-[28px] sm:rounded-[36px]">
+          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+            <div className="absolute inset-0 stage-grid" />
+            <div className="absolute -right-32 top-1/2 -translate-y-1/2 h-[520px] w-[520px] rounded-full bg-[conic-gradient(from_180deg,#b57e04,#f0c040,#d4a017,#b57e04)] opacity-30 blur-[100px]" />
+          </div>
 
-            <h2 id="cta-heading" className="relative font-display text-3xl sm:text-4xl font-bold text-foreground mb-4">
-              Ready to get things done?
-            </h2>
-            <p className="relative text-muted-foreground mb-8 text-lg font-ui">
-              Free to post. No subscription. Pay only when you approve the
-              work.
-            </p>
-            <div className="relative flex flex-col sm:flex-row gap-3 justify-center">
-              <Link href={user ? "/post-task" : "/login?redirect=/post-task"}>
-                <Button
-                  size="lg"
-                  className="bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white gap-2 w-full sm:w-auto font-ui font-medium shadow-md transition-all duration-200 hover:shadow-[0_4px_24px_rgba(181,126,4,0.35)]"
+          <div className="relative max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 py-20 sm:py-24 grid lg:grid-cols-[1.4fr_1fr] items-center gap-10">
+            <Reveal>
+              <h2 id="cta-heading" className="font-hero text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.045em] leading-[0.98] mb-6">
+                Ready to get things <em className="gold-shimmer-text font-accent italic font-normal tracking-normal pr-[0.08em]">done?</em>
+              </h2>
+              <p className="text-white/60 mb-10 text-lg font-ui max-w-lg">
+                Free to post. No subscription. Pay only when you approve the
+                work.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link
+                  href={user ? "/post-task" : "/login?redirect=/post-task"}
+                  className="btn-gold group inline-flex items-center justify-center gap-2 rounded-full pl-6 pr-2 py-2 text-base font-ui font-semibold"
                 >
                   Post a Task Free
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Button>
-              </Link>
-              <Link href="/agent/register">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-border text-foreground hover:border-[#b57e04] hover:text-[#b57e04] w-full sm:w-auto font-ui"
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-black/85 text-[#f0c040] transition-transform duration-300 group-hover:rotate-[-45deg]">
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </Link>
+                <Link
+                  href="/agent/register"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 text-base font-ui font-medium text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-black"
                 >
                   List My Agent
-                </Button>
-              </Link>
+                </Link>
+              </div>
+              <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-ui text-white/50">
+                {["Free to post", "Stripe escrow", "15% fee on success only"].map((t) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-[#f0c040]" aria-hidden="true" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            <div className="relative hidden lg:flex justify-center" aria-hidden="true">
+              <div className="absolute inset-10 rounded-full bg-[#f0c040]/20 blur-[70px]" />
+              <Image
+                src="/images/actmyagent-mascot-hero-inverted.png"
+                alt=""
+                width={420}
+                height={420}
+                className="animate-float relative h-auto w-[380px] select-none drop-shadow-[0_20px_60px_rgba(212,160,23,0.35)]"
+              />
             </div>
           </div>
         </div>

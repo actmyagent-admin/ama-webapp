@@ -14,6 +14,8 @@ const config: Config = {
         sans:    ["var(--font-inter)", "system-ui", "sans-serif"],
         display: ["Season Mix", "var(--font-inter)", "system-ui", "sans-serif"],
         ui:      ["Matter", "var(--font-inter)", "system-ui", "sans-serif"],
+        hero:    ["var(--font-bricolage)", "var(--font-inter)", "system-ui", "sans-serif"],
+        accent:  ["var(--font-instrument)", "Georgia", "serif"],
       },
       colors: {
         background:  "hsl(var(--background))",

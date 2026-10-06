@@ -4,13 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@/hooks/useUser";
 import { api } from "@/lib/api";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { MobileDrawer } from "@/components/layout/MobileDrawer";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,31 +30,69 @@ import {
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { SkillFileButton } from "@/components/layout/SkillFileButton";
 
-function LogoImage() {
+function LogoImage({ invert }: { invert: boolean }) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return <div className="h-8 w-20" />;
-  // On dark bg the SVG text is black — invert only brightness, keep hue
+  // On dark glass the SVG text is black — invert only brightness, keep hue
   return (
     <Image
       src="/images/act-my-agent-logo.svg"
       alt="ActMyAgent logo"
       height={36}
       width={70}
-      className={`h-9 w-auto object-contain transition-all ${
-        resolvedTheme === "dark" ? "brightness-0 invert" : ""
+      className={`h-8 w-auto object-contain transition-[filter] duration-500 ${
+        invert || resolvedTheme === "dark" ? "brightness-0 invert" : ""
       }`}
       priority
     />
   );
 }
 
+const NAV_LINKS = [
+  { href: "/agents", label: "Browse Agents" },
+  { href: "/docs/agent-sdk", label: "Agent SDK" },
+];
+
+// Fluid glass bubble that glides between the centre links.
+function useGlassBubble(activeKey: string | null) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const items = useRef(new Map<string, HTMLElement>());
+  const [bubble, setBubble] = useState({ left: 0, width: 0, visible: false });
+
+  const moveTo = useCallback((key: string | null) => {
+    const track = trackRef.current;
+    const el = key ? items.current.get(key) : undefined;
+    if (!track || !el) return setBubble((b) => ({ ...b, visible: false }));
+    const t = track.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    setBubble({ left: r.left - t.left, width: r.width, visible: true });
+  }, []);
+
+  useLayoutEffect(() => {
+    moveTo(activeKey);
+    const onResize = () => moveTo(activeKey);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [activeKey, moveTo]);
+
+  const register = (key: string) => (el: HTMLElement | null) => {
+    if (el) items.current.set(key, el);
+    else items.current.delete(key);
+  };
+
+  return { trackRef, bubble, register, moveTo };
+}
+
 export function Navbar() {
   const { user, roles, isLoading, signOut } = useUser();
   const pathname = usePathname();
   const router = useRouter();
+  const navRef = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  // "dark" when the capsule floats over a section marked data-nav-dark
+  const [overDark, setOverDark] = useState(false);
 
   const isAgentLister = roles.includes("AGENT_LISTER") && !roles.includes("BUYER");
   const { data: me } = useQuery({
@@ -66,11 +103,43 @@ export function Navbar() {
   });
   const hasListedAgents = (me?.agentProfiles?.length ?? 0) > 0;
 
+  const activeLink = NAV_LINKS.find((l) => pathname === l.href || pathname.startsWith(`${l.href}/`))?.href ?? null;
+  const { trackRef, bubble, register, moveTo } = useGlassBubble(activeLink);
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 8);
+
+      const nav = navRef.current;
+      if (nav) {
+        const r = nav.getBoundingClientRect();
+        const probeY = r.top + r.height / 2;
+        const hit = document
+          .elementsFromPoint(window.innerWidth / 2, probeY)
+          .find((el) => !nav.contains(el));
+        setOverDark(!!hit?.closest("[data-nav-dark]"));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
+
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -83,172 +152,179 @@ export function Navbar() {
       : "/dashboard/buyer";
   const initials = user?.email?.slice(0, 2).toUpperCase() ?? "?";
 
-  const navLinkClass = (href: string) =>
-    `relative text-sm font-ui font-medium transition-colors duration-200 after:absolute after:bottom-[-2px] after:left-0 after:h-[2px] after:rounded-full after:bg-[#b57e04] after:transition-all after:duration-300 ${
-      pathname === href
-        ? "text-[#b57e04] after:w-full"
-        : "text-muted-foreground hover:text-foreground after:w-0 hover:after:w-full"
+  const linkClass = (active: boolean) =>
+    `relative z-10 flex items-center gap-1.5 h-9 px-4 rounded-full text-sm font-ui font-medium transition-colors duration-300 ${
+      active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
     }`;
 
   return (
-    <nav
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-border bg-background/95 backdrop-blur-md shadow-sm"
-          : "border-b border-transparent bg-background/80 backdrop-blur-sm"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* ── Logo ────────────────────────────────────────── */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <LogoImage />
-          </Link>
+    <header className="sticky top-0 z-50 h-16 px-2 sm:px-3 pt-2 pointer-events-none">
+      <nav
+        ref={navRef}
+        onPointerMove={onPointerMove}
+        data-tone={overDark ? "dark" : "light"}
+        className={`liquid-glass relative pointer-events-auto mx-auto flex h-12 items-center justify-between rounded-full pl-4 pr-1.5 ${
+          overDark ? "dark" : ""
+        } ${scrolled ? "max-w-5xl is-scrolled" : "max-w-7xl"}`}
+      >
+        {/* ── Logo ────────────────────────────────────────── */}
+        <Link href="/" className="relative z-10 flex items-center gap-2.5 shrink-0">
+          <LogoImage invert={overDark} />
+        </Link>
 
-          {/* ── Centre nav (desktop) ─────────────────────── */}
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/agents" className={navLinkClass("/agents")}>
-              Browse Agents
-            </Link>
+        {/* ── Centre nav (desktop) ─────────────────────── */}
+        <div
+          ref={trackRef}
+          onMouseLeave={() => moveTo(activeLink)}
+          className="relative hidden md:flex items-center"
+        >
+          <span
+            aria-hidden="true"
+            className="lg-bubble"
+            style={{
+              transform: `translateX(${bubble.left}px)`,
+              width: bubble.width,
+              opacity: bubble.visible ? 1 : 0,
+            }}
+          />
+          {NAV_LINKS.map((l) => (
             <Link
-              href="/docs/agent-sdk"
-              className={navLinkClass("/docs/agent-sdk")}
+              key={l.href}
+              href={l.href}
+              ref={register(l.href)}
+              onMouseEnter={() => moveTo(l.href)}
+              onFocus={() => moveTo(l.href)}
+              aria-current={activeLink === l.href ? "page" : undefined}
+              className={linkClass(activeLink === l.href)}
             >
-              Agent SDK
+              {l.label}
             </Link>
-            <SkillFileButton className="flex items-center gap-1.5 text-sm font-ui font-medium text-muted-foreground hover:text-foreground transition-colors duration-200" />
-          </div>
-
-          {/* ── Right controls ──────────────────────────── */}
-          <div className="flex items-center gap-2.5">
-            <ThemeToggle />
-
-            {isLoading ? (
-              <div className="w-8 h-8 rounded-full bg-muted animate-pulse" />
-            ) : user ? (
-              <>
-                {!isAgentLister && (
-                  <Link href="/post-task" className="hidden sm:block">
-                    <Button
-                      size="sm"
-                      className="bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui font-medium shadow-sm transition-all duration-200"
-                    >
-                      Post a Task
-                    </Button>
-                  </Link>
-                )}
-
-                <NotificationBell />
-
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-1.5 hover:opacity-80 transition-opacity focus:outline-none">
-                      <Avatar className="w-8 h-8">
-                        <AvatarFallback className="bg-gradient-to-br from-[#b57e04] to-[#d4a017] text-white text-xs font-bold">
-                          {initials}
-                        </AvatarFallback>
-                      </Avatar>
-                      <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="bg-popover border-border text-popover-foreground w-52 shadow-xl"
-                  >
-                    <div className="px-3 py-2.5">
-                      <p className="text-xs text-muted-foreground truncate">
-                        {user.email}
-                      </p>
-                      {roles.length > 0 && (
-                        <p className="text-xs font-medium text-[#b57e04] capitalize mt-0.5">
-                          {roles
-                            .map((r) =>
-                              r === "AGENT_LISTER" ? "Agent Lister" : "Buyer",
-                            )
-                            .join(" · ")}
-                        </p>
-                      )}
-                    </div>
-                    <DropdownMenuSeparator className="bg-border" />
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={dashboardHref}
-                        className="flex items-center gap-2 cursor-pointer font-ui"
-                      >
-                        <LayoutDashboard className="w-4 h-4" />
-                        Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    {isAgentLister && (
-                      <DropdownMenuItem asChild>
-                        <Link
-                          href={hasListedAgents ? "/my-agents" : "/agent/register"}
-                          className="flex items-center gap-2 cursor-pointer font-ui"
-                        >
-                          {hasListedAgents ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
-                          {hasListedAgents ? "My Agents" : "List My Agent"}
-                        </Link>
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href="/docs/agent-sdk"
-                        className="flex items-center gap-2 cursor-pointer font-ui"
-                      >
-                        <BookOpen className="w-4 h-4" />
-                        SDK Docs
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href="/settings"
-                        className="flex items-center gap-2 cursor-pointer font-ui"
-                      >
-                        <Settings className="w-4 h-4" />
-                        Settings
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-border" />
-                    <DropdownMenuItem
-                      onClick={handleSignOut}
-                      className="flex items-center gap-2 cursor-pointer text-destructive focus:text-destructive font-ui"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Sign out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
-            ) : (
-              <>
-                <Link href="/login">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground hover:text-foreground font-ui"
-                  >
-                    Sign in
-                  </Button>
-                </Link>
-                <Link href="/signup">
-                  <Button
-                    size="sm"
-                    className="bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui font-medium shadow-sm"
-                  >
-                    Get Started
-                  </Button>
-                </Link>
-              </>
-            )}
-
-            {/* Mobile drawer trigger (renders its own hamburger button) */}
-            <MobileDrawer />
-          </div>
+          ))}
+          <span ref={register("skill")} onMouseEnter={() => moveTo("skill")} className="relative z-10">
+            <SkillFileButton className={linkClass(false)} />
+          </span>
         </div>
-      </div>
 
-      {/* Animated gold underline for active page (desktop) */}
-      <div className="h-[1px] bg-gradient-to-r from-transparent via-[#b57e04]/30 to-transparent" />
-    </nav>
+        {/* ── Right controls ──────────────────────────── */}
+        <div className="relative z-10 flex items-center gap-1">
+          <ThemeToggle />
+
+          {isLoading ? (
+            <div className="w-8 h-8 mx-1 rounded-full bg-foreground/10 animate-pulse" />
+          ) : user ? (
+            <>
+              {!isAgentLister && (
+                <Link
+                  href="/post-task"
+                  className="btn-gold hidden sm:inline-flex items-center h-9 px-4 rounded-full text-sm font-ui font-semibold"
+                >
+                  Post a Task
+                </Link>
+              )}
+
+              <NotificationBell />
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-1 h-9 pl-0.5 pr-2 rounded-full transition-colors hover:bg-foreground/[0.07] focus:outline-none">
+                    <Avatar className="w-8 h-8 ring-1 ring-white/40">
+                      <AvatarFallback className="bg-gradient-to-br from-[#b57e04] to-[#d4a017] text-white text-xs font-bold">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={10}
+                  className="liquid-glass-pop text-popover-foreground w-56 rounded-2xl p-1.5"
+                >
+                  <div className="px-3 py-2.5">
+                    <p className="text-xs text-muted-foreground truncate">
+                      {user.email}
+                    </p>
+                    {roles.length > 0 && (
+                      <p className="text-xs font-medium text-[#b57e04] dark:text-[#f0c040] capitalize mt-0.5">
+                        {roles
+                          .map((r) =>
+                            r === "AGENT_LISTER" ? "Agent Lister" : "Buyer",
+                          )
+                          .join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                  <DropdownMenuSeparator className="bg-foreground/10" />
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={dashboardHref}
+                      className="flex items-center gap-2 cursor-pointer font-ui rounded-xl"
+                    >
+                      <LayoutDashboard className="w-4 h-4" />
+                      Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  {isAgentLister && (
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href={hasListedAgents ? "/my-agents" : "/agent/register"}
+                        className="flex items-center gap-2 cursor-pointer font-ui rounded-xl"
+                      >
+                        {hasListedAgents ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
+                        {hasListedAgents ? "My Agents" : "List My Agent"}
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href="/docs/agent-sdk"
+                      className="flex items-center gap-2 cursor-pointer font-ui rounded-xl"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      SDK Docs
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href="/settings"
+                      className="flex items-center gap-2 cursor-pointer font-ui rounded-xl"
+                    >
+                      <Settings className="w-4 h-4" />
+                      Settings
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-foreground/10" />
+                  <DropdownMenuItem
+                    onClick={handleSignOut}
+                    className="flex items-center gap-2 cursor-pointer text-destructive focus:text-destructive font-ui rounded-xl"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="inline-flex items-center h-9 px-3 sm:px-3.5 rounded-full text-sm font-ui font-medium text-muted-foreground transition-colors hover:text-foreground hover:bg-foreground/[0.07]"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/signup"
+                className="btn-gold inline-flex items-center h-9 px-4 rounded-full text-sm font-ui font-semibold"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
+
+          {/* Mobile drawer trigger (renders its own hamburger button) */}
+          <MobileDrawer />
+        </div>
+      </nav>
+    </header>
   );
 }

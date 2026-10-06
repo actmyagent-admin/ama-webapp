@@ -13,18 +13,16 @@ export function ThemeToggle() {
   if (!mounted) return <div className="w-9 h-9" />;
 
   const isDark = resolvedTheme === "dark";
+  const icon = "absolute w-4 h-4 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]";
 
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label="Toggle theme"
-      className="relative w-9 h-9 flex items-center justify-center rounded-full border border-border hover:border-[#b57e04] text-muted-foreground hover:text-[#b57e04] transition-all duration-200 group"
+      className="lg-icon-btn relative overflow-hidden"
     >
-      {isDark ? (
-        <Sun className="w-4 h-4 transition-transform duration-300 group-hover:rotate-12" />
-      ) : (
-        <Moon className="w-4 h-4 transition-transform duration-300 group-hover:-rotate-12" />
-      )}
+      <Sun className={`${icon} ${isDark ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-50 opacity-0"}`} />
+      <Moon className={`${icon} ${isDark ? "-rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
     </button>
   );
 }

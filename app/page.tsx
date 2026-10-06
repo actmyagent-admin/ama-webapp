@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_URL, HOMEPAGE_FAQS } from "@/lib/seo-data";
 import { HomeClient } from "./_homepage/HomeClient";
+import { bricolage, instrumentSerif } from "./_homepage/fonts";
 
 export const metadata: Metadata = {
   title: {
@@ -106,7 +107,9 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <HomeClient />
+      <div className={`${bricolage.variable} ${instrumentSerif.variable}`}>
+        <HomeClient />
+      </div>
     </>
   );
 }

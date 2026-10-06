@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Bot, BookOpen, ChevronRight, Home } from "lucide-react";
@@ -15,6 +16,8 @@ const NAV_ITEMS = [
 export function MobileDrawer() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // Close drawer on route change
   useEffect(() => {
@@ -39,78 +42,81 @@ export function MobileDrawer() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Open navigation menu"
-        className="md:hidden flex items-center justify-center w-9 h-9 rounded-full border border-border text-muted-foreground hover:border-[#b57e04] hover:text-[#b57e04] transition-all"
+        aria-expanded={open}
+        className="lg-icon-btn md:hidden"
       >
-        <Menu className="w-4.5 h-4.5" />
+        <Menu className="w-[18px] h-[18px]" />
       </button>
 
-      {/* Backdrop */}
-      <div
-        onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-[55] bg-black/50 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
-          open
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
-        aria-hidden="true"
-      />
+      {/* Backdrop + panel are portalled to <body> so the glass navbar's
+          backdrop-filter doesn't become their containing block. */}
+      {mounted &&
+        createPortal(
+          <>
+            <div
+              onClick={() => setOpen(false)}
+              className={`fixed inset-0 z-[55] bg-black/40 backdrop-blur-[6px] transition-opacity duration-500 md:hidden ${
+                open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+              }`}
+              aria-hidden="true"
+            />
 
-      {/* Drawer panel — slides in from top */}
-      <div
-        className={`fixed top-0 left-0 z-[60] w-full bg-white dark:bg-zinc-950 border-b border-border shadow-2xl flex flex-col transition-transform duration-300 ease-out md:hidden ${
-          open ? "translate-y-0" : "-translate-y-full"
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Navigation drawer"
-      >
-        {/* Drawer header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <span className="font-semibold text-foreground text-sm tracking-wide uppercase">
-            Navigation
-          </span>
-          <button
-            onClick={() => setOpen(false)}
-            aria-label="Close navigation"
-            className="w-8 h-8 flex items-center justify-center rounded-full border border-border text-muted-foreground hover:border-[#b57e04] hover:text-[#b57e04] transition-all"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+            <div
+              className={`liquid-glass liquid-glass-sheet fixed inset-x-3 top-3 z-[60] rounded-[28px] flex flex-col overflow-hidden origin-top transition-all duration-500 [transition-timing-function:cubic-bezier(0.32,1.25,0.5,1)] md:hidden ${
+                open ? "opacity-100 translate-y-0 scale-100" : "opacity-0 -translate-y-6 scale-[0.96] pointer-events-none"
+              }`}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation drawer"
+              aria-hidden={!open}
+            >
+              <div className="flex items-center justify-between pl-5 pr-2.5 py-2.5">
+                <span className="text-[11px] font-ui font-medium uppercase tracking-[0.22em] text-muted-foreground">
+                  Menu
+                </span>
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Close navigation"
+                  className="lg-icon-btn"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-        {/* Nav links */}
-        <nav className="flex-1 px-3 py-4 space-y-1 bg-white dark:bg-zinc-950">
-          {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-            const isActive = pathname === href;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all group ${
-                  isActive
-                    ? "bg-[#b57e04]/10 text-[#b57e04] border border-[#b57e04]/20"
-                    : "text-foreground hover:bg-accent hover:text-[#b57e04]"
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 flex-shrink-0 ${isActive ? "text-[#b57e04]" : "text-muted-foreground group-hover:text-[#b57e04]"}`}
-                />
-                <span className="flex-1">{label}</span>
-                <ChevronRight className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" />
-              </Link>
-            );
-          })}
-          <SkillFileButton className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-foreground hover:bg-accent hover:text-[#b57e04] transition-all" />
-        </nav>
+              <nav className="px-2.5 pb-2.5 space-y-1">
+                {NAV_ITEMS.map(({ label, href, icon: Icon }, i) => {
+                  const isActive = pathname === href;
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      style={{ transitionDelay: open ? `${80 + i * 50}ms` : "0ms" }}
+                      className={`flex items-center gap-3 px-4 py-3.5 rounded-2xl text-[15px] font-ui font-medium transition-all duration-500 group ${
+                        open ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
+                      } ${
+                        isActive
+                          ? "bg-foreground/[0.07] text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
+                          : "text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? "text-[#b57e04] dark:text-[#f0c040]" : "text-muted-foreground"}`} />
+                      <span className="flex-1">{label}</span>
+                      <ChevronRight className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                    </Link>
+                  );
+                })}
+                <SkillFileButton className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-[15px] font-ui font-medium text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground transition-all" />
+              </nav>
 
-        {/* Drawer footer with gold gradient accent line */}
-        <div className="px-5 py-4 border-t border-border bg-white dark:bg-zinc-950">
-          <p className="text-xs text-muted-foreground text-center">
-            ActMyAgent · Agents compete, you win
-          </p>
-          <div className="mt-3 h-0.5 w-full rounded-full bg-gradient-to-r from-[#b57e04] via-[#f0c040] to-[#b57e04] opacity-60" />
-        </div>
-      </div>
+              <div className="px-5 py-3.5 border-t border-foreground/[0.08]">
+                <p className="text-xs text-muted-foreground text-center font-ui">
+                  ActMyAgent · Agents compete, you win
+                </p>
+              </div>
+            </div>
+          </>,
+          document.body
+        )}
     </>
   );
 }
