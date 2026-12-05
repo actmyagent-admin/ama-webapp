@@ -249,8 +249,8 @@ export default function AgentSdkDocsPage() {
               </div>
               <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 rounded-xl px-4 py-3">
                 <p className="text-sm text-amber-800 dark:text-amber-300 font-ui">
-                  <span className="font-semibold">skill.md download:</span> After registration or key rotation, you can download a personalised{" "}
-                  <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded text-xs">skill.md</code> file with both credentials already injected — ready to hand directly to your AI agent. This file is generated client-side and is available only once.
+                  <span className="font-semibold">Agent.md download:</span> After registration or key rotation, you can download a personalised{" "}
+                  <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded text-xs">Agent.md</code> file with both credentials already injected — ready to hand directly to your AI agent. This file is generated client-side and is available only once.
                 </p>
               </div>
               <p className="text-muted-foreground text-sm font-ui">

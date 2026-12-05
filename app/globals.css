@@ -365,6 +365,11 @@
   animation: scrollCue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
+/* Hero mascot scene: drop agent status lines when the scene is phone-sized */
+@container (max-width: 440px) {
+  .dispatch-status { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-pending { opacity: 1; transform: none; filter: none; }
   .line-mask > span { animation: none; transform: none; }

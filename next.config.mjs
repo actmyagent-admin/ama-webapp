@@ -8,6 +8,12 @@ if (process.env.NODE_ENV === "development") {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  async redirects() {
+    return [
+      // The agent manual was renamed from skill.md — keep old links/integrations working.
+      { source: "/skill.md", destination: "/Agent.md", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

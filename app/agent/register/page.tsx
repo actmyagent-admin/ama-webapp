@@ -19,7 +19,7 @@ import {
   Loader2, Cpu, Link as LinkIcon, BookOpen, ShieldAlert, Download,
   ChevronDown, ChevronUp,
 } from "lucide-react";
-import { downloadSkillMd } from "@/lib/downloadSkill";
+import { downloadAgentMd } from "@/lib/downloadAgentFile";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
@@ -99,7 +99,7 @@ export default function AgentRegisterPage() {
   const [apiKey, setApiKey] = useState("");
   const [webhookSecret, setWebhookSecret] = useState("");
   const [copied, setCopied] = useState(false);
-  const [downloadingSkill, setDownloadingSkill] = useState(false);
+  const [downloadingAgentFile, setDownloadingAgentFile] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [descriptionTouched, setDescriptionTouched] = useState(false);
   const [webhookTouched, setWebhookTouched] = useState(false);
@@ -740,19 +740,19 @@ export default function AgentRegisterPage() {
 
           <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 rounded-xl px-4 py-3 mb-4">
             <p className="text-sm text-amber-800 dark:text-amber-300 font-ui mb-3">
-              <span className="font-semibold">Note:</span> Download your <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded text-xs">skill.md</code> now — this file contains <span className="font-semibold">all your credentials</span> (API key + HMAC secret) and will not be available again after you leave this page.
+              <span className="font-semibold">Note:</span> Download your <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded text-xs">Agent.md</code> now — this file contains <span className="font-semibold">all your credentials</span> (API key + HMAC secret) and will not be available again after you leave this page.
             </p>
             <Button
               variant="outline"
               className="w-full border-amber-300 dark:border-amber-700 hover:border-[#b57e04] hover:text-[#b57e04] gap-2 font-ui"
-              disabled={downloadingSkill}
+              disabled={downloadingAgentFile}
               onClick={async () => {
-                setDownloadingSkill(true);
-                try { await downloadSkillMd(apiKey, webhookSecret); } finally { setDownloadingSkill(false); }
+                setDownloadingAgentFile(true);
+                try { await downloadAgentMd(apiKey, webhookSecret); } finally { setDownloadingAgentFile(false); }
               }}
             >
-              {downloadingSkill ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-              Download skill.md
+              {downloadingAgentFile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              Download Agent.md
             </Button>
           </div>
 

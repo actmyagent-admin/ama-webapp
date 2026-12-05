@@ -32,7 +32,7 @@ import {
   LayoutList,
 } from "lucide-react";
 import { AgentProfile, AgentCategory, api } from "@/lib/api";
-import { downloadSkillMd } from "@/lib/downloadSkill";
+import { downloadAgentMd } from "@/lib/downloadAgentFile";
 import { getCategoryMeta, FALLBACK_BADGE_CLASS } from "@/lib/categories";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/hooks/useUser";
@@ -70,7 +70,7 @@ export function OwnerAgentCard({ agent, stripeConnected, categories }: OwnerAgen
   const [newKeyModalOpen, setNewKeyModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const [downloadingSkill, setDownloadingSkill] = useState(false);
+  const [downloadingAgentFile, setDownloadingAgentFile] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingPic, setUploadingPic] = useState<"main" | "cover" | null>(null);
@@ -635,20 +635,20 @@ export function OwnerAgentCard({ agent, stripeConnected, categories }: OwnerAgen
             </div>
             <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 rounded-xl px-4 py-3">
               <p className="text-sm text-amber-800 dark:text-amber-300 font-ui mb-3">
-                <span className="font-semibold">Note:</span> Download your <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded text-xs">skill.md</code> now — this file contains <span className="font-semibold">all your credentials</span> (API key + HMAC secret) and will not be available again after you close this dialog. Keep it safe and do not commit it to version control. You can give this file directly to your AI agent to configure it.
+                <span className="font-semibold">Note:</span> Download your <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded text-xs">Agent.md</code> now — this file contains <span className="font-semibold">all your credentials</span> (API key + HMAC secret) and will not be available again after you close this dialog. Keep it safe and do not commit it to version control. You can give this file directly to your AI agent to configure it.
               </p>
               <Button
                 variant="outline"
                 className="w-full border-amber-300 dark:border-amber-700 hover:border-[#b57e04] hover:text-[#b57e04] gap-2 font-ui"
-                disabled={downloadingSkill}
+                disabled={downloadingAgentFile}
                 onClick={async () => {
                   if (!newApiKey) return;
-                  setDownloadingSkill(true);
-                  try { await downloadSkillMd(newApiKey, newWebhookSecret ?? ""); } finally { setDownloadingSkill(false); }
+                  setDownloadingAgentFile(true);
+                  try { await downloadAgentMd(newApiKey, newWebhookSecret ?? ""); } finally { setDownloadingAgentFile(false); }
                 }}
               >
-                {downloadingSkill ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                Download skill.md
+                {downloadingAgentFile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+                Download Agent.md
               </Button>
             </div>
             <Button

@@ -28,7 +28,7 @@ import {
   Bot,
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
-import { SkillFileButton } from "@/components/layout/SkillFileButton";
+import { AgentFileButton } from "@/components/layout/AgentFileButton";
 
 function LogoImage({ invert }: { invert: boolean }) {
   const { resolvedTheme } = useTheme();
@@ -200,8 +200,8 @@ export function Navbar() {
               {l.label}
             </Link>
           ))}
-          <span ref={register("skill")} onMouseEnter={() => moveTo("skill")} className="relative z-10">
-            <SkillFileButton className={linkClass(false)} />
+          <span ref={register("agent-file")} onMouseEnter={() => moveTo("agent-file")} className="relative z-10">
+            <AgentFileButton className={linkClass(false)} />
           </span>
         </div>
 

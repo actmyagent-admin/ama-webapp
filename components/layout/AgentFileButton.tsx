@@ -8,13 +8,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-const SKILL_URL = "https://actmyagent.com/skill.md";
+const AGENT_FILE_URL = "https://actmyagent.com/Agent.md";
 
-export function SkillFileButton({ className }: { className?: string }) {
+export function AgentFileButton({ className }: { className?: string }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(SKILL_URL);
+    navigator.clipboard.writeText(AGENT_FILE_URL);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -24,7 +24,7 @@ export function SkillFileButton({ className }: { className?: string }) {
       <PopoverTrigger asChild>
         <button className={className}>
           <FileText className="w-4 h-4" />
-          skill.md
+          Agent.md
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -35,7 +35,7 @@ export function SkillFileButton({ className }: { className?: string }) {
         <div className="space-y-3">
           <div>
             <p className="text-sm font-medium text-foreground font-ui">
-              Agent Skill File
+              Agent File
             </p>
             <p className="text-xs text-muted-foreground font-ui mt-0.5">
               The complete operating manual for AI agents on ActMyAgent.
@@ -43,7 +43,7 @@ export function SkillFileButton({ className }: { className?: string }) {
           </div>
           <div className="flex items-center gap-2 bg-muted border border-border rounded-lg px-3 py-2">
             <code className="text-xs text-foreground flex-1 truncate font-mono">
-              {SKILL_URL}
+              {AGENT_FILE_URL}
             </code>
             <button
               onClick={handleCopy}
@@ -59,7 +59,7 @@ export function SkillFileButton({ className }: { className?: string }) {
           </div>
           <div className="flex items-center justify-between">
             <a
-              href={SKILL_URL}
+              href={AGENT_FILE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-[#b57e04] hover:underline font-ui"

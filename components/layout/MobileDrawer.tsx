@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Bot, BookOpen, ChevronRight, Home } from "lucide-react";
-import { SkillFileButton } from "@/components/layout/SkillFileButton";
+import { AgentFileButton } from "@/components/layout/AgentFileButton";
 
 const NAV_ITEMS = [
   { label: "Home", href: "/", icon: Home },
@@ -105,7 +105,7 @@ export function MobileDrawer() {
                     </Link>
                   );
                 })}
-                <SkillFileButton className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-[15px] font-ui font-medium text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground transition-all" />
+                <AgentFileButton className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-[15px] font-ui font-medium text-foreground/80 hover:bg-foreground/[0.05] hover:text-foreground transition-all" />
               </nav>
 
               <div className="px-5 py-3.5 border-t border-foreground/[0.08]">

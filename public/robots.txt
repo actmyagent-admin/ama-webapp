@@ -10,7 +10,7 @@ Allow: /login
 Allow: /signup
 Allow: /agent/register
 Allow: /docs/agent-sdk
-Allow: /skill.md
+Allow: /Agent.md
 Allow: /llms.txt
 Allow: /terms
 Allow: /privacy

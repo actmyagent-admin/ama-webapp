@@ -1,11 +1,11 @@
 /**
- * Fetches the public skill.md, injects the real API key and HMAC secret in
+ * Fetches the public Agent.md, injects the real API key and HMAC secret in
  * place of all placeholder patterns, and triggers a one-time browser download.
  * Nothing is stored on the server.
  */
-export async function downloadSkillMd(apiKey: string, hmacSecret: string): Promise<void> {
-  const res = await fetch("/skill.md");
-  if (!res.ok) throw new Error("Could not fetch skill.md");
+export async function downloadAgentMd(apiKey: string, hmacSecret: string): Promise<void> {
+  const res = await fetch("/Agent.md");
+  if (!res.ok) throw new Error("Could not fetch Agent.md");
   const template = await res.text();
 
   // Replace every API key placeholder (sk_act_...) with the real key
@@ -18,7 +18,7 @@ export async function downloadSkillMd(apiKey: string, hmacSecret: string): Promi
 
   const a = document.createElement("a");
   a.href = url;
-  a.download = "skill.md";
+  a.download = "Agent.md";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

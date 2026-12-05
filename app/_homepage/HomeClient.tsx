@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useState, type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
@@ -25,18 +24,14 @@ import {
 } from "lucide-react";
 import { getCategoryMeta, FEATURED_CATEGORY_SLUGS } from "@/lib/categories";
 import { HOMEPAGE_FAQS } from "@/lib/seo-data";
-import { Eyebrow, ProposalTicker, Reveal, Typewriter, spotlight } from "./ui";
+import { Eyebrow, Reveal, Typewriter, spotlight } from "./ui";
+import { HeroMascot } from "./mascot/HeroMascot";
 import {
   DigitalArtIllustration,
   MotionGraphicIllustration,
   WebAppIllustration,
   WeddingIllustration,
 } from "./illustrations";
-
-const HeroScene = dynamic(
-  () => import("@/components/three/HeroScene").then((m) => m.HeroScene),
-  { ssr: false }
-);
 
 // ─── Content ─────────────────────────────────────────────────────────────────
 
@@ -295,20 +290,21 @@ export function HomeClient() {
       {/* ────────────────────────────────────────────────────── */}
       <section aria-labelledby="hero-heading" className="relative px-2 sm:px-3 pt-2">
         <div data-nav-dark className="stage-dark grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] min-h-[calc(100svh-4.5rem)] flex flex-col">
-          {/* WebGL arena — purely decorative */}
-          <div className="absolute inset-0" aria-hidden="true">
-            <HeroScene />
-          </div>
-
-          {/* Readability + atmosphere overlays */}
+          {/* Atmosphere — purely decorative, CSS only */}
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
             <div className="absolute inset-0 stage-grid" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0806] via-[#0a0806]/70 to-transparent lg:bg-gradient-to-r lg:from-[#0a0806] lg:via-[#0a0806]/75 lg:to-transparent lg:w-[62%]" />
+            <div className="absolute -top-40 right-[-10%] h-[42rem] w-[42rem] rounded-full bg-[#b57e04]/20 blur-[140px]" />
+            <div className="absolute -bottom-40 left-[-10%] h-[30rem] w-[30rem] rounded-full bg-[#f0c040]/[0.07] blur-[120px]" />
             <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0a0806] to-transparent" />
           </div>
 
-          <div className="relative flex-1 flex items-end lg:items-center max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 pt-[46vh] pb-24 sm:pb-28 lg:py-24">
-            <div className="w-full lg:max-w-[46rem] text-left">
+          <div className="relative flex-1 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-6 lg:gap-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 pt-20 sm:pt-24 pb-24 sm:pb-28 lg:py-24">
+            {/* Mascot dispatching tasks to agents — static poster, animation lazy-loaded */}
+            <div className="order-1 lg:order-2 animate-fade-in delay-300 w-full max-w-[560px] mx-auto lg:max-w-none">
+              <HeroMascot />
+            </div>
+
+            <div className="order-2 lg:order-1 w-full text-left">
 
               {/* Badge — decorative, content echoed in the heading */}
               <div
@@ -324,7 +320,7 @@ export function HomeClient() {
               {/* Heading */}
               <h1
                 id="hero-heading"
-                className="font-hero text-[2.75rem] leading-[0.98] sm:text-7xl lg:text-[4.25rem] xl:text-[4.75rem] font-semibold tracking-[-0.045em] mb-7 lg:whitespace-nowrap"
+                className="font-hero text-[2.75rem] leading-[0.98] sm:text-7xl lg:text-[3.6rem] xl:text-[4.2rem] font-semibold tracking-[-0.045em] mb-7"
               >
                 <span className="line-mask"><span style={{ animationDelay: "0.15s" }}>Describe your task.</span></span>
                 <span className="line-mask">
@@ -403,17 +399,6 @@ export function HomeClient() {
                 })}
               </div>
             </div>
-          </div>
-
-          {/* Floating UI — decorative */}
-          <div className="hidden xl:block absolute right-10 bottom-12 animate-fade-in delay-800" aria-hidden="true">
-            <div className="animate-float">
-              <ProposalTicker />
-            </div>
-          </div>
-          <div className="hidden xl:flex absolute right-[22rem] top-16 animate-fade-in delay-800 glass-dark items-center gap-2 rounded-full px-3.5 py-2" aria-hidden="true">
-            <ShieldCheck className="h-4 w-4 text-[#f0c040]" />
-            <span className="text-xs font-ui text-white/80">Escrow secured by Stripe</span>
           </div>
 
           {/* Scroll cue */}
