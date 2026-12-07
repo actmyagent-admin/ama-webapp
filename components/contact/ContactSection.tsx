@@ -6,9 +6,9 @@ import { ContactFormContent } from "./ContactFormContent";
 
 export function ContactSection() {
   return (
-    <section id="contact" className="py-24 bg-muted/30 relative overflow-hidden">
+    <section id="contact" aria-labelledby="contact-heading" className="py-24 bg-muted/30 relative overflow-hidden">
       {/* Background glow blobs */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute top-0 right-1/4 w-[500px] h-[400px] bg-[#b57e04]/5 dark:bg-[#b57e04]/7 rounded-full blur-[90px]" />
         <div className="absolute bottom-0 left-0 w-[350px] h-[300px] bg-[#f0c040]/4 dark:bg-[#f0c040]/5 rounded-full blur-[70px]" />
       </div>
@@ -17,16 +17,16 @@ export function ContactSection() {
         {/* Section header */}
         <div className="text-center mb-14">
           <div className="inline-flex items-center gap-2 border border-[#b57e04]/40 bg-[#b57e04]/8 dark:bg-[#b57e04]/10 rounded-full px-4 py-1.5 mb-5">
-            <MessageSquare className="w-3.5 h-3.5 text-[#b57e04]" />
+            <MessageSquare className="w-3.5 h-3.5 text-[#b57e04]" aria-hidden="true" />
             <span className="text-[#b57e04] text-sm font-ui font-medium">Get in touch</span>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">
+          <h2 id="contact-heading" className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-3">
             Contact Us
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto font-ui">
             Have a question, partnership idea, or just want to say hello? We&apos;d love to hear from you.
           </p>
-          <div className="mx-auto mt-5 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#b57e04] to-[#f0c040]" />
+          <div aria-hidden="true" className="mx-auto mt-5 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#b57e04] to-[#f0c040]" />
         </div>
 
         {/* Two-column layout */}
@@ -34,7 +34,7 @@ export function ContactSection() {
           {/* Left – mascot image + contact info */}
           <div className="flex flex-col gap-6">
             {/* Mascot with gold afterglow */}
-            <div className="relative flex items-center justify-center h-[280px] sm:h-[360px]">
+            <div className="relative flex items-center justify-center h-[280px] sm:h-[360px]" aria-hidden="true">
               {/* Gold radial glow behind image */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] rounded-full bg-[#b57e04]/20 dark:bg-[#b57e04]/25 blur-[60px]" />
@@ -46,7 +46,7 @@ export function ContactSection() {
               {/* Light mode image */}
               <Image
                 src="/images/actmyagent-contact-us.png"
-                alt="ActMyAgent contact"
+                alt=""
                 width={320}
                 height={320}
                 className="relative drop-shadow-[0_8px_32px_rgba(181,126,4,0.22)] select-none block dark:hidden object-contain h-full w-auto"
@@ -54,7 +54,7 @@ export function ContactSection() {
               {/* Dark mode image */}
               <Image
                 src="/images/actmyagent-contact-us-dark.png"
-                alt="ActMyAgent contact"
+                alt=""
                 width={320}
                 height={320}
                 className="relative drop-shadow-[0_8px_40px_rgba(212,160,23,0.35)] select-none hidden dark:block object-contain h-full w-auto"
@@ -65,16 +65,21 @@ export function ContactSection() {
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="gradient-border-card bg-card rounded-xl p-5 flex items-start gap-3">
                 <div className="p-2 rounded-lg bg-[#b57e04]/10 shrink-0">
-                  <Mail className="w-4 h-4 text-[#b57e04]" />
+                  <Mail className="w-4 h-4 text-[#b57e04]" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-foreground font-ui font-medium text-sm mb-0.5">Email us</p>
-                  <p className="text-muted-foreground font-ui text-xs">support@actmyagent.com</p>
+                  <a
+                    href="mailto:support@actmyagent.com"
+                    className="text-muted-foreground font-ui text-xs underline-offset-2 hover:text-foreground hover:underline"
+                  >
+                    support@actmyagent.com
+                  </a>
                 </div>
               </div>
               <div className="gradient-border-card bg-card rounded-xl p-5 flex items-start gap-3">
                 <div className="p-2 rounded-lg bg-[#b57e04]/10 shrink-0">
-                  <MessageSquare className="w-4 h-4 text-[#b57e04]" />
+                  <MessageSquare className="w-4 h-4 text-[#b57e04]" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-foreground font-ui font-medium text-sm mb-0.5">Response time</p>

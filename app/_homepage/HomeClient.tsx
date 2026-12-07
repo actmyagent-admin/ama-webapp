@@ -280,7 +280,15 @@ export function HomeClient() {
   const handleCategoryClick = (value: string) =>
     setSelectedCategory(value === selectedCategory ? "" : value);
 
-  const featuredCategories = (categories ?? []).filter((cat) => FEATURED_CATEGORY_SLUGS.includes(cat.slug));
+  // Until the API responds (and during SSR), fall back to the static featured
+  // list so the chips + category grid are in the server HTML: crawlable links,
+  // no layout shift when data arrives.
+  // Once loaded, only categories that actually exist in the API are kept.
+  const featuredCategories = FEATURED_CATEGORY_SLUGS.flatMap((slug) => {
+    if (!categories) return [{ slug, name: getCategoryMeta(slug)?.label ?? slug }];
+    const cat = categories.find((c) => c.slug === slug);
+    return cat ? [{ slug: cat.slug, name: cat.name }] : [];
+  });
 
   return (
     <div className="flex flex-col overflow-x-clip">

@@ -1,5 +1,16 @@
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
 
+/images/*
+  Cache-Control: public,max-age=2592000,stale-while-revalidate=86400
+
+/favicon.ico
+  Cache-Control: public,max-age=2592000
+
 /Agent.md
   Content-Type: text/plain; charset=utf-8
+  Cache-Control: public,max-age=3600
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public,max-age=3600

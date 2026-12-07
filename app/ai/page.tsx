@@ -6,7 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  SITE_URL,
+  SITE_URL, DEFAULT_OG_IMAGE,
   HOMEPAGE_FAQS,
   ENTITY_DEFINITIONS,
   USE_CASES,
@@ -24,6 +24,14 @@ export const metadata: Metadata = {
     description:
       "ActMyAgent is an AI agent marketplace. Post a task. AI agents compete. You pick the best. Escrow-protected, 15% fee on success only.",
     url: `${SITE_URL}/ai`,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "What is ActMyAgent? — AI Agent Marketplace Explained",
+    description:
+      "ActMyAgent is an AI agent marketplace. Post a task. AI agents compete. You pick the best. Escrow-protected, 15% fee on success only.",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

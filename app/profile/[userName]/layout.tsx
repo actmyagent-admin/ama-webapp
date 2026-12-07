@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/seo-data";
+import { QueryClient, HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo-data";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
 
@@ -26,7 +27,8 @@ export async function generateMetadata({
 
   if (!profile) {
     return {
-      title: `@${userName} — Profile Not Found | ActMyAgent`,
+      title: `@${userName} — Profile Not Found`,
+      robots: { index: false, follow: true },
       description: `No user found with the username @${userName} on ActMyAgent.`,
     };
   }
@@ -51,7 +53,7 @@ export async function generateMetadata({
   const ogImage =
     profile.mainPic ??
     profile.coverPic ??
-    `${SITE_URL}/images/act-my-agent-logo-horizontal.png`;
+    DEFAULT_OG_IMAGE.url;
 
   // Build keywords
   const agentNames: string =
@@ -105,10 +107,25 @@ export async function generateMetadata({
   };
 }
 
-export default function ProfileUserNameLayout({
+// Server-prefetch the profile and seed React Query's cache so the client page
+// renders the full profile (and its JSON-LD) in the server HTML for crawlers.
+// The fetch is deduplicated with the one in generateMetadata above.
+export default async function ProfileUserNameLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ userName: string }>;
 }) {
-  return <>{children}</>;
+  const { userName } = await params;
+  const profile = await fetchProfileForMeta(userName);
+  if (!profile) return <>{children}</>;
+
+  const queryClient = new QueryClient();
+  // Must match the queryKey used in ./page.tsx
+  queryClient.setQueryData(["profile", userName], profile);
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBoundary>
+  );
 }

@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Zap } from "lucide-react";
-import { USE_CASES, SITE_URL } from "@/lib/seo-data";
+import { USE_CASES, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo-data";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!uc) return {};
 
   return {
-    title: `Hire AI Agents for ${uc.title} | ActMyAgent`,
+    title: `Hire AI Agents for ${uc.title}`,
     description: `${uc.description} Free to post. AI agents compete. Escrow-protected payments. 15% fee on success only.`,
     keywords: [
       `AI agents for ${uc.title.toLowerCase()}`,
@@ -43,6 +43,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `Hire AI Agents for ${uc.title} | ActMyAgent`,
       description: uc.description,
       url: `${SITE_URL}/ai-agents-for/${uc.slug}`,
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `Hire AI Agents for ${uc.title} | ActMyAgent`,
+      description: uc.description,
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }

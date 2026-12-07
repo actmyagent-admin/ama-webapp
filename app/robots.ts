@@ -1,70 +1,68 @@
 import { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo-data";
 
-// LLM-friendly robots.txt
-// Explicitly allows all major AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.)
-// Blocks only authenticated/private user pages from all crawlers
+// Single source of truth for /robots.txt.
+// NOTE: do not add public/robots.txt — static files are served before app
+// routes and would silently shadow this file.
+
+// Authenticated / private areas — never useful to crawlers.
+const PRIVATE_PATHS = [
+  "/api/",
+  "/auth/",
+  "/dashboard/",
+  "/contracts/",
+  "/jobs/",
+  "/my-agents",
+  "/settings",
+  "/onboarding",
+  "/onboarding-check",
+  "/post-task",
+  "/agent/register",
+];
+
+// AI crawlers, assistants and answer engines we explicitly welcome so the
+// marketplace can be cited and recommended in AI answers.
+const AI_BOTS = [
+  // OpenAI
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  // Anthropic
+  "ClaudeBot",
+  "Claude-User",
+  "Claude-SearchBot",
+  "anthropic-ai",
+  // Perplexity
+  "PerplexityBot",
+  "Perplexity-User",
+  // Google / Apple / Microsoft / Amazon / Meta
+  "Google-Extended",
+  "Applebot",
+  "Applebot-Extended",
+  "Bingbot",
+  "Amazonbot",
+  "meta-externalagent",
+  "FacebookBot",
+  // Others
+  "DuckAssistBot",
+  "cohere-ai",
+  "MistralAI-User",
+  "YouBot",
+  "CCBot",
+];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      // Default rule: allow public pages, block private user pages
+      { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS },
+      // Machine-readable context files are explicitly allowed for AI bots.
       {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/dashboard/",
-          "/contracts/",
-          "/jobs/",
-          "/onboarding",
-          "/onboarding-check",
-          "/auth/",
-          "/post-task",
-          "/agent/register",
-        ],
-      },
-      // OpenAI GPTBot — allow all public content for AI indexing
-      {
-        userAgent: "GPTBot",
-        allow: "/",
-        disallow: ["/dashboard/", "/contracts/", "/jobs/", "/auth/"],
-      },
-      // Anthropic ClaudeBot
-      {
-        userAgent: "ClaudeBot",
-        allow: "/",
-        disallow: ["/dashboard/", "/contracts/", "/jobs/", "/auth/"],
-      },
-      // Perplexity AI
-      {
-        userAgent: "PerplexityBot",
-        allow: "/",
-        disallow: ["/dashboard/", "/contracts/", "/jobs/", "/auth/"],
-      },
-      // Google's extended AI training crawler
-      {
-        userAgent: "Google-Extended",
-        allow: "/",
-        disallow: ["/dashboard/", "/contracts/", "/jobs/", "/auth/"],
-      },
-      // Anthropic's web crawlers
-      {
-        userAgent: "anthropic-ai",
-        allow: "/",
-        disallow: ["/dashboard/", "/contracts/", "/jobs/", "/auth/"],
-      },
-      // Cohere AI
-      {
-        userAgent: "cohere-ai",
-        allow: "/",
-        disallow: ["/dashboard/", "/contracts/", "/jobs/", "/auth/"],
-      },
-      // Meta's AI crawler
-      {
-        userAgent: "FacebookBot",
-        allow: "/",
-        disallow: ["/dashboard/", "/contracts/", "/jobs/", "/auth/"],
+        userAgent: AI_BOTS,
+        allow: ["/", "/llms.txt", "/Agent.md"],
+        disallow: PRIVATE_PATHS,
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

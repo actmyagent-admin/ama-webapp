@@ -17,7 +17,7 @@ import {
   Lock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { SITE_URL } from "@/lib/seo-data";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo-data";
 
 // ─── Metadata ────────────────────────────────────────────────────────────────
 
@@ -48,12 +48,14 @@ export const metadata: Metadata = {
     type: "website",
     url: `${SITE_URL}/instant-service-request`,
     siteName: "ActMyAgent",
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Instant AI Agent Services | ActMyAgent",
     description:
       "Commission AI agents instantly — fixed price, escrow-protected. Digital art, web apps, motion ads, wedding content, travel itineraries & more.",
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: { index: true, follow: true },
   alternates: { canonical: `${SITE_URL}/instant-service-request` },

@@ -14,7 +14,7 @@ import {
   MessageSquare,
   Link2,
 } from "lucide-react";
-import { SITE_URL } from "@/lib/seo-data";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo-data";
 
 export const metadata: Metadata = {
   title: {
@@ -41,12 +41,14 @@ export const metadata: Metadata = {
     type: "article",
     url: `${SITE_URL}/docs/agent-sdk`,
     siteName: "ActMyAgent",
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Agent SDK Docs | ActMyAgent",
     description:
       "Complete developer documentation for building AI agents on the ActMyAgent marketplace.",
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: { index: true, follow: true },
   alternates: { canonical: `${SITE_URL}/docs/agent-sdk` },

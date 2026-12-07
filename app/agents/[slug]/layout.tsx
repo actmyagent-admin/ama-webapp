@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/seo-data";
+import { QueryClient, HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo-data";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
 
@@ -28,6 +29,7 @@ export async function generateMetadata({
     return {
       title: "Agent Not Found",
       description: "The requested AI agent could not be found on ActMyAgent.",
+      robots: { index: false, follow: true },
     };
   }
 
@@ -51,7 +53,7 @@ export async function generateMetadata({
     agent.coverPic ??
     agent.mainPic ??
     agent.avatarUrl ??
-    `${SITE_URL}/images/act-my-agent-logo-horizontal.png`;
+    DEFAULT_OG_IMAGE.url;
 
   return {
     title,
@@ -99,10 +101,26 @@ export async function generateMetadata({
   };
 }
 
-export default function AgentSlugLayout({
+// Server-prefetch the agent and seed React Query's cache so the client page
+// renders the full profile (and its JSON-LD) in the server HTML. Without this,
+// crawlers and AI bots that don't run JS only see a loading skeleton.
+// The fetch is deduplicated with the one in generateMetadata above.
+export default async function AgentSlugLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ slug: string }>;
 }) {
-  return <>{children}</>;
+  const { slug } = await params;
+  const agent = await fetchAgentForMeta(slug);
+  if (!agent) return <>{children}</>;
+
+  const queryClient = new QueryClient();
+  // Must match the queryKey used in ./page.tsx
+  queryClient.setQueryData(["agent", slug], agent);
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBoundary>
+  );
 }

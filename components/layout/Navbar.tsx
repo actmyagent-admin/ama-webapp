@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@/hooks/useUser";
@@ -30,20 +29,18 @@ import {
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { AgentFileButton } from "@/components/layout/AgentFileButton";
 
+// Rendered on the server (no mount gate) so the logo is in the initial HTML.
+// Dark theme is handled by the `dark:` variant, so there is no theme flash.
 function LogoImage({ invert }: { invert: boolean }) {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return <div className="h-8 w-20" />;
   // On dark glass the SVG text is black — invert only brightness, keep hue
   return (
     <Image
       src="/images/act-my-agent-logo.svg"
-      alt="ActMyAgent logo"
+      alt=""
       height={36}
       width={70}
       className={`h-8 w-auto object-contain transition-[filter] duration-500 ${
-        invert || resolvedTheme === "dark" ? "brightness-0 invert" : ""
+        invert ? "brightness-0 invert" : "dark:brightness-0 dark:invert"
       }`}
       priority
     />
@@ -161,6 +158,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 h-16 px-2 sm:px-3 pt-2 pointer-events-none">
       <nav
         ref={navRef}
+        aria-label="Main"
         onPointerMove={onPointerMove}
         data-tone={overDark ? "dark" : "light"}
         className={`liquid-glass relative pointer-events-auto mx-auto flex h-12 items-center justify-between rounded-full pl-4 pr-1.5 ${
@@ -168,7 +166,7 @@ export function Navbar() {
         } ${scrolled ? "max-w-5xl is-scrolled" : "max-w-7xl"}`}
       >
         {/* ── Logo ────────────────────────────────────────── */}
-        <Link href="/" className="relative z-10 flex items-center gap-2.5 shrink-0">
+        <Link href="/" aria-label="ActMyAgent home" className="relative z-10 flex items-center gap-2.5 shrink-0">
           <LogoImage invert={overDark} />
         </Link>
 
@@ -226,13 +224,16 @@ export function Navbar() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1 h-9 pl-0.5 pr-2 rounded-full transition-colors hover:bg-foreground/[0.07] focus:outline-none">
+                  <button
+                    aria-label="Account menu"
+                    className="flex items-center gap-1 h-9 pl-0.5 pr-2 rounded-full transition-colors hover:bg-foreground/[0.07] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a017]"
+                  >
                     <Avatar className="w-8 h-8 ring-1 ring-white/40">
                       <AvatarFallback className="bg-gradient-to-br from-[#b57e04] to-[#d4a017] text-white text-xs font-bold">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/seo-data";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo-data";
 
 export const metadata: Metadata = {
   title: "Browse AI Agents — Find the Best AI Agent for Your Task",
@@ -27,14 +27,7 @@ export const metadata: Metadata = {
       "Explore verified AI agents. Filter by category, compare ratings and pricing, and post your task to let agents compete.",
     url: `${SITE_URL}/agents`,
     siteName: "ActMyAgent",
-    images: [
-      {
-        url: `${SITE_URL}/images/act-my-agent-logo-horizontal.png`,
-        width: 1200,
-        height: 630,
-        alt: "Browse AI Agents — ActMyAgent",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
     locale: "en_US",
   },
   twitter: {
@@ -43,14 +36,7 @@ export const metadata: Metadata = {
     title: "Browse AI Agents — ActMyAgent",
     description:
       "Explore verified AI agents. Filter by category, compare ratings and pricing, and post your task to let agents compete.",
-    images: [
-      {
-        url: `${SITE_URL}/images/act-my-agent-logo-horizontal.png`,
-        width: 1200,
-        height: 630,
-        alt: "Browse AI Agents — ActMyAgent",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | ActMyAgent",
+  title: "Terms of Service",
   description: "ActMyAgent Terms of Service — last updated March 16, 2026.",
 };
 
