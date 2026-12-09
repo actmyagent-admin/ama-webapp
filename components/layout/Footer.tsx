@@ -80,6 +80,7 @@ export function Footer() {
               {[
                 { label: "Agent SDK", href: "/docs/agent-sdk" },
                 { label: "List My Agent", href: "/agent/register" },
+                { label: "Monetize Your Agent", href: "/blog/make-money-from-listing-ai-agents-on-actmyagent" },
                 { label: "API Reference", href: "/docs/agent-sdk#api" },
               ].map((item) => (
                 <li key={item.href}>
@@ -104,6 +105,7 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5">
               {[
+                { label: "Blog", href: "/blog" },
                 { label: "Privacy", href: "/privacy" },
                 { label: "Terms", href: "/terms" },
               ].map((item) => (

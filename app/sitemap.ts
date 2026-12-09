@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { SITE_URL, USE_CASES } from "@/lib/seo-data";
+import { BLOG_POSTS } from "@/lib/blog";
 
 // Single source of truth for /sitemap.xml.
 // NOTE: do not add public/sitemap.xml — static files are served before app
@@ -51,6 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/ai`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/agents`, lastModified: now, changeFrequency: "daily", priority: 0.85 },
     { url: `${SITE_URL}/instant-service-request`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
     { url: `${SITE_URL}/docs/agent-sdk`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/signup`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
@@ -73,7 +75,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((p) => ({
+    url: `${SITE_URL}/blog/${p.slug}`,
+    lastModified: new Date(p.updatedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.75,
+  }));
+
   const agentRoutes = await fetchAgentRoutes();
 
-  return [...staticRoutes, ...instantServiceRoutes, ...programmaticRoutes, ...agentRoutes];
+  return [...staticRoutes, ...instantServiceRoutes, ...programmaticRoutes, ...blogRoutes, ...agentRoutes];
 }
