@@ -7,9 +7,10 @@ import { BLOG_POSTS, blogPostUrl, formatBlogDate, getBlogPost } from "@/lib/blog
 import { POST_BODIES } from "../_posts";
 import { H2 } from "../_components/prose";
 
-// Fully static: every post is pre-rendered at build time; unknown slugs 404.
-export const dynamicParams = false;
-
+// Posts are pre-rendered at build time; unknown slugs hit notFound() below.
+// Do NOT set `dynamicParams = false`: OpenNext on Cloudflare runs without an
+// incremental cache here, so every request misses the prerender cache and must
+// render in the Worker. With dynamicParams=false that miss becomes a 404.
 export function generateStaticParams() {
   return BLOG_POSTS.map((p) => ({ slug: p.slug }));
 }
