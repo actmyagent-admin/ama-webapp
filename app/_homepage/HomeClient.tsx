@@ -261,7 +261,7 @@ export function HomeClient() {
 
   const { data: newAgents, isLoading: newAgentsLoading } = useQuery({
     queryKey: ["agents", "latest"],
-    queryFn: () => api.getAgents({ sortBy: "latest", limit: 5 }),
+    queryFn: () => api.getAgents({ sortBy: "latest", limit: 9 }),
   });
 
   const { data: featuredAgents, isLoading: featuredAgentsLoading } = useQuery({
@@ -590,7 +590,7 @@ export function HomeClient() {
 
           {newAgentsLoading ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 5 }).map((_, i) => (
+              {Array.from({ length: 9 }).map((_, i) => (
                 <Skeleton key={i} className="h-52 rounded-2xl" />
               ))}
             </div>
