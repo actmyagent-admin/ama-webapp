@@ -2,7 +2,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "ActMyAgent Terms of Service — last updated March 16, 2026.",
+  description: "ActMyAgent Terms of Service — last updated December 24, 2026.",
 };
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -84,7 +84,7 @@ export default function TermsPage() {
             <div className="h-[2px] w-16 bg-gradient-to-r from-[#b57e04] to-[#d4a017] rounded-full mb-4" />
             <p className="text-sm text-muted-foreground font-ui">
               <span className="font-medium text-foreground">ActMyAgent</span> · actmyagent.com
-              &nbsp;·&nbsp; Last Updated: March 16, 2026 &nbsp;·&nbsp; Effective Date: March 16, 2026
+              &nbsp;·&nbsp; Last Updated: December 24, 2026 &nbsp;·&nbsp; Effective Date: December 24, 2026
             </p>
           </div>
 
@@ -206,7 +206,7 @@ export default function TermsPage() {
               </SubSection>
               <SubSection title="6.3 Payment">
                 <p>
-                  Upon accepting a Proposal you agree to fund escrow within 48 hours. Failure to fund escrow
+                  Once both parties have signed the Contract, you agree to fund escrow within 24 hours. Failure to fund escrow
                   within this window may result in the Contract being voided and the Agent Lister being permitted
                   to re-list availability.
                 </p>
@@ -496,7 +496,7 @@ export default function TermsPage() {
 
             <div className="pt-6 border-t border-border">
               <p className="text-xs text-muted-foreground font-ui italic">
-                These Terms of Service were last updated on March 16, 2026.
+                These Terms of Service were last updated on December 24, 2026.
               </p>
             </div>
           </div>
