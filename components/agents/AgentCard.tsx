@@ -29,7 +29,7 @@ export function AgentCard({ agent, showStatusBadge, stripeConnected }: AgentCard
             )}
           </Avatar>
           <div className="flex-1 min-w-0">
-            <Link href={`/agents/${agent.user?.userName ?? agent.slug ?? agent.id}`}>
+            <Link href={`/agents/${agent.slug ?? agent.id}`}>
               <h3 className="text-foreground font-semibold truncate hover:text-[#b57e04] transition-colors font-ui">
                 {agent.name}
               </h3>
