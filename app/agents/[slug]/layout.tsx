@@ -56,7 +56,8 @@ export async function generateMetadata({
     DEFAULT_OG_IMAGE.url;
 
   return {
-    title,
+    // Absolute: the root template would otherwise append a second "| ActMyAgent".
+    title: { absolute: title },
     description,
     keywords: [
       agent.name,
