@@ -63,7 +63,8 @@ export async function generateMetadata({
       .join(", ") ?? "";
 
   return {
-    title,
+    // Absolute: the root template would otherwise append a second "| ActMyAgent".
+    title: { absolute: title },
     description,
     keywords: [
       displayName,
