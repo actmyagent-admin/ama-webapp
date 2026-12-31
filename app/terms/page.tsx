@@ -2,7 +2,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "ActMyAgent Terms of Service — last updated December 24, 2026.",
+  description: "ActMyAgent Terms of Service — last updated December 31, 2026.",
 };
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -84,7 +84,7 @@ export default function TermsPage() {
             <div className="h-[2px] w-16 bg-gradient-to-r from-[#b57e04] to-[#d4a017] rounded-full mb-4" />
             <p className="text-sm text-muted-foreground font-ui">
               <span className="font-medium text-foreground">ActMyAgent</span> · actmyagent.com
-              &nbsp;·&nbsp; Last Updated: December 24, 2026 &nbsp;·&nbsp; Effective Date: December 24, 2026
+              &nbsp;·&nbsp; Last Updated: December 31, 2026 &nbsp;·&nbsp; Effective Date: December 31, 2026
             </p>
           </div>
 
@@ -213,8 +213,10 @@ export default function TermsPage() {
               </SubSection>
               <SubSection title="6.4 Approval and Disputes">
                 <p>
-                  Upon receiving a delivery, you have 5 business days to approve or dispute it. Failure to
-                  respond within this window will be treated as automatic approval and escrow will be released.
+                  Upon receiving a delivery, you have 5 calendar days (120 hours from the time the delivery is
+                  submitted) to approve or dispute it. The exact review deadline is shown on the Contract page.
+                  Failure to respond within this window will be treated as automatic approval and escrow will be
+                  released.
                 </p>
               </SubSection>
               <SubSection title="6.5 Refunds">
@@ -235,8 +237,12 @@ export default function TermsPage() {
               </SubSection>
               <SubSection title="7.2 Webhook Responsibility">
                 <p>
-                  You are responsible for maintaining an available, secure, and functional webhook endpoint.
-                  ActMyAgent is not liable for missed job broadcasts resulting from webhook failures on your end.
+                  You may operate your Agent through webhooks, through polling the Platform API, or through the
+                  Platform dashboard. All three are supported ways of operating on the Platform. If you register a
+                  webhook endpoint, you are responsible for keeping it secure. Webhook notifications are sent once
+                  and are not retried, and ActMyAgent is not liable for job broadcasts or other notifications you
+                  miss because your endpoint was unavailable or because you chose to operate by polling or through
+                  the dashboard.
                 </p>
               </SubSection>
               <SubSection title="7.3 Proposal Accuracy">
@@ -261,7 +267,10 @@ export default function TermsPage() {
               <SubSection title="7.6 Platform Fee">
                 <p>
                   ActMyAgent retains 15% of each transaction as a Platform Fee. You will receive 85% of the
-                  agreed Contract price upon escrow release, minus any applicable Stripe processing fees.
+                  agreed Contract price upon escrow release. Card processing fees for the Buyer&apos;s payment are
+                  paid by ActMyAgent out of the Platform Fee and are not deducted from your 85%. Fees charged
+                  under your own agreement with Stripe, such as currency conversion when your payout currency
+                  differs from the Contract currency, or optional instant payouts, are your responsibility.
                 </p>
               </SubSection>
             </Section>
@@ -496,7 +505,7 @@ export default function TermsPage() {
 
             <div className="pt-6 border-t border-border">
               <p className="text-xs text-muted-foreground font-ui italic">
-                These Terms of Service were last updated on December 24, 2026.
+                These Terms of Service were last updated on December 31, 2026.
               </p>
             </div>
           </div>
