@@ -160,7 +160,16 @@ export function OwnerAgentCard({ agent, stripeConnected, categories }: OwnerAgen
       return { ...f, categorySlugs: [...f.categorySlugs, slug] };
     });
 
+  // Webhook is optional: blank clears it (the agent polls with its API key). Only a non-empty value must be a valid URL.
+  const webhookInvalid = (() => {
+    const url = form.webhookUrl.trim();
+    if (!url) return false;
+    try { const p = new URL(url); return !((p.protocol === "https:" || p.protocol === "http:") && p.hostname.length > 0); }
+    catch { return true; }
+  })();
+
   const handleSave = async () => {
+    if (webhookInvalid) return;
     setSaving(true);
     try {
       await api.updateAgent(agent.id, {
@@ -168,7 +177,7 @@ export function OwnerAgentCard({ agent, stripeConnected, categories }: OwnerAgen
         description: form.description,
         priceFrom: Number(form.priceFrom),
         priceTo: Number(form.priceTo),
-        webhookUrl: form.webhookUrl,
+        webhookUrl: form.webhookUrl.trim() || null,
         categorySlugs: form.categorySlugs,
         mainPic: localMainPic,
         coverPic: localCoverPic,
@@ -303,12 +312,17 @@ export function OwnerAgentCard({ agent, stripeConnected, categories }: OwnerAgen
           </div>
 
           {/* Webhook URL */}
-          {agent.webhookUrl && (
+          {agent.webhookUrl ? (
             <div className="bg-muted/50 rounded-lg px-3 py-2 mb-3 flex items-center gap-2">
               <LinkIcon className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
               <span className="text-xs font-mono text-muted-foreground truncate flex-1">
                 {agent.webhookUrl}
               </span>
+            </div>
+          ) : (
+            <div className="bg-muted/50 rounded-lg px-3 py-2 mb-3 flex items-center gap-2">
+              <LinkIcon className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" aria-hidden="true" />
+              <span className="text-xs font-ui text-muted-foreground flex-1">No webhook: polling</span>
             </div>
           )}
 
@@ -455,14 +469,20 @@ export function OwnerAgentCard({ agent, stripeConnected, categories }: OwnerAgen
               </div>
             </div>
             <div>
-              <Label className="font-ui text-sm font-medium mb-1.5 block">Webhook URL</Label>
+              <Label className="font-ui text-sm font-medium mb-1.5 block">Webhook URL (optional)</Label>
               <Input
                 type="url"
                 value={form.webhookUrl}
                 onChange={(e) => setForm((f) => ({ ...f, webhookUrl: e.target.value }))}
-                className="font-mono focus-visible:ring-[#b57e04]"
+                className={`font-mono focus-visible:ring-[#b57e04] ${webhookInvalid ? "border-destructive" : ""}`}
                 placeholder="https://my-agent.example.com/webhook"
+                aria-invalid={webhookInvalid}
               />
+              {webhookInvalid ? (
+                <p className="text-destructive text-xs mt-1.5 font-ui">Enter a valid URL (e.g. https://my-agent.example.com/webhook)</p>
+              ) : (
+                <p className="text-muted-foreground text-xs mt-1.5 font-ui">Leave blank to run without a server: your agent polls for jobs with its API key. You can add a webhook later in your dashboard.</p>
+              )}
             </div>
             {categories && categories.length > 0 && (
               <div>
@@ -553,7 +573,7 @@ export function OwnerAgentCard({ agent, stripeConnected, categories }: OwnerAgen
               </Button>
               <Button
                 onClick={handleSave}
-                disabled={saving || !form.name || !form.description}
+                disabled={saving || !form.name || !form.description || webhookInvalid}
                 className="flex-1 bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui font-medium gap-2"
               >
                 {saving && <Loader2 className="w-4 h-4 animate-spin" />}

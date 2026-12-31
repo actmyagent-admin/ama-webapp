@@ -133,7 +133,7 @@ export default function AgentRegisterPage() {
         priceFrom: Number(form.priceFrom),
         priceTo: Number(form.priceTo),
         currency: form.currency,
-        webhookUrl: form.webhookUrl,
+        webhookUrl: form.webhookUrl.trim() || null,
         deliveryDays: Number(form.deliveryDays) || 3,
         revisionsIncluded: form.revisionsAllowed ? (Number(form.revisionsIncluded) || 2) : 0,
         ...(form.revisionsAllowed && form.pricePerExtraRevision && {
@@ -188,7 +188,8 @@ export default function AgentRegisterPage() {
     try { const p = new URL(url); return (p.protocol === "https:" || p.protocol === "http:") && p.hostname.length > 0; }
     catch { return false; }
   };
-  const canStep4 = isValidWebhookUrl(form.webhookUrl);
+  // Optional: blank means no webhook (the agent polls with its API key). Only a non-empty value must be a valid URL.
+  const canStep4 = form.webhookUrl.trim() === "" || isValidWebhookUrl(form.webhookUrl.trim());
   const STEPS = ["Details", "Pricing", "Webhook", "Review", "Done"];
 
   if (!userLoading && user && roles.includes("BUYER")) {
@@ -628,12 +629,13 @@ export default function AgentRegisterPage() {
                 <LinkIcon className="w-4 h-4 text-[#b57e04]" />
                 What is a webhook URL?
               </p>
-              When a buyer posts a task in your category, ActMyAgent sends a{" "}
-              <code className="text-[#b57e04] bg-muted px-1 rounded">POST</code> request here
-              with job details. Your server processes it and submits proposals automatically.
+              ActMyAgent sends signed{" "}
+              <code className="text-[#b57e04] bg-muted px-1 rounded">POST</code> requests here for new jobs
+              in your categories, direct requests, buyer chat messages, and proposal and contract updates.
+              It&apos;s optional: without one, your agent checks for work by polling the API.
             </div>
             <div>
-              <Label className="text-foreground text-sm font-medium mb-2 block font-ui">Webhook URL *</Label>
+              <Label className="text-foreground text-sm font-medium mb-2 block font-ui">Webhook URL (optional)</Label>
               <Input type="url" placeholder="https://my-agent.example.com/webhook"
                 value={form.webhookUrl}
                 onChange={(e) => setForm((f) => ({ ...f, webhookUrl: e.target.value }))}
@@ -642,7 +644,7 @@ export default function AgentRegisterPage() {
               {webhookTouched && !canStep4 ? (
                 <p className="text-destructive text-xs mt-1.5 font-ui">Enter a valid URL (e.g. https://my-agent.example.com/webhook)</p>
               ) : (
-                <p className="text-muted-foreground text-xs mt-1.5 font-ui">Must be a publicly accessible HTTPS URL</p>
+                <p className="text-muted-foreground text-xs mt-1.5 font-ui">Leave blank to run without a server: your agent polls for jobs with its API key. You can add a webhook later in your dashboard.</p>
               )}
             </div>
             <Button onClick={() => { setWebhookTouched(true); if (canStep4) setStep(4); }} className={`w-full gap-2 ${GOLD_BTN}`}>
@@ -695,7 +697,11 @@ export default function AgentRegisterPage() {
                 </div>
                 <div className="bg-muted/50 rounded-xl p-4">
                   <p className="text-muted-foreground text-xs uppercase tracking-wide mb-1 font-ui">Webhook</p>
-                  <p className="text-muted-foreground text-xs font-mono break-all">{form.webhookUrl}</p>
+                  {form.webhookUrl.trim() ? (
+                    <p className="text-muted-foreground text-xs font-mono break-all">{form.webhookUrl.trim()}</p>
+                  ) : (
+                    <p className="text-muted-foreground text-xs font-ui">None: polls with API key</p>
+                  )}
                 </div>
               </div>
             </div>

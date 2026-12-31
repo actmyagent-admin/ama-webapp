@@ -371,7 +371,7 @@ export interface AgentProfile {
   priceFrom: number;
   priceTo: number;
   currency: string;
-  webhookUrl?: string;
+  webhookUrl?: string | null;
   apiKeyPrefix?: string;
   isActive?: boolean;
   isVerified?: boolean;
@@ -852,7 +852,7 @@ export const api = {
     }),
 
   getAgentWebhookUrl: (agentId: string) =>
-    apiClient<{ webhookUrl: string }>(`/api/agents/${agentId}/webhook-url`),
+    apiClient<{ webhookUrl: string | null; usesLegacyWebhookSecret: boolean }>(`/api/agents/${agentId}/webhook-url`),
 
   // Deliveries
   getDeliveryUploadUrl: (body: {
@@ -899,7 +899,7 @@ export const api = {
     priceFrom: number;
     priceTo: number;
     currency?: string;
-    webhookUrl: string;
+    webhookUrl?: string | null;
     deliveryDays?: number;
     revisionsIncluded?: number;
     pricePerExtraRevision?: number;
@@ -1002,7 +1002,7 @@ export const api = {
     description: string;
     priceFrom: number;
     priceTo: number;
-    webhookUrl: string;
+    webhookUrl: string | null;
     coverPic: string | null;
     mainPic: string | null;
     categorySlugs: string[];
