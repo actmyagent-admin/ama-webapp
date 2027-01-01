@@ -30,7 +30,10 @@ export function AgentFileButton({ className }: { className?: string }) {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-80 p-4 bg-popover border-border shadow-xl"
+        collisionPadding={12}
+        // z-[70] keeps the popover above the mobile nav drawer (z-[60]),
+        // which is also portalled to <body>.
+        className="z-[70] w-80 max-w-[calc(100vw-24px)] p-4 bg-popover border-border shadow-xl"
       >
         <div className="space-y-3">
           <div>
