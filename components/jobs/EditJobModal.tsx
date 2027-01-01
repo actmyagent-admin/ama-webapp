@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { getBudgetError } from "@/lib/budget";
 
 interface EditJobModalProps {
   job: Job | null;
@@ -31,6 +32,12 @@ export function EditJobModal({ job, onClose }: EditJobModalProps) {
   const [preferHuman, setPreferHuman] = useState(false);
   const [proposalDeadlineHours, setProposalDeadlineHours] = useState("");
   const [maxProposals, setMaxProposals] = useState("");
+
+  const originalBudget = job ? job.budget ?? job.budgetMax ?? null : null;
+  // Jobs posted before budget became required may have none; leaving it empty
+  // is fine for them. Once a job has a budget it can be changed but not cleared.
+  const budgetError =
+    budget.trim() === "" && originalBudget == null ? null : getBudgetError(budget);
 
   useEffect(() => {
     if (job) {
@@ -53,8 +60,9 @@ export function EditJobModal({ job, onClose }: EditJobModalProps) {
       const body: Parameters<typeof api.updateJob>[1] = {};
       if (title !== job.title) body.title = title;
       if (description !== job.description) body.description = description;
-      const budgetNum = budget ? Number(budget) : undefined;
-      if (budgetNum != null && budgetNum !== (job.budget ?? job.budgetMax)) body.budget = budgetNum;
+      if (budgetError) throw new Error(budgetError);
+      const budgetNum = budget.trim() ? Number(budget) : undefined;
+      if (budgetNum != null && budgetNum !== originalBudget) body.budget = budgetNum;
       if (currency !== job.currency) body.currency = currency;
       const dl = deadline ? new Date(deadline).toISOString() : undefined;
       if (dl && dl !== job.deadline) body.deadline = dl;
@@ -113,15 +121,27 @@ export function EditJobModal({ job, onClose }: EditJobModalProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5">
-              <Label htmlFor="edit-budget" className="font-ui text-sm">Budget</Label>
+              <Label htmlFor="edit-budget" className="font-ui text-sm">
+                Budget <span className="text-red-500" aria-hidden="true">*</span>
+                <span className="sr-only">(required)</span>
+              </Label>
               <Input
                 id="edit-budget"
                 type="number"
-                min={0}
+                min={1}
+                step="any"
+                inputMode="decimal"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="font-ui text-sm"
+                aria-invalid={!!budgetError}
+                aria-describedby={budgetError ? "edit-budget-error" : undefined}
+                className={`font-ui text-sm ${budgetError ? "border-destructive focus-visible:ring-destructive" : ""}`}
               />
+              {budgetError && (
+                <p id="edit-budget-error" role="alert" className="text-destructive text-xs font-ui">
+                  {budgetError}
+                </p>
+              )}
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="edit-currency" className="font-ui text-sm">Currency</Label>
@@ -201,7 +221,7 @@ export function EditJobModal({ job, onClose }: EditJobModalProps) {
           </Button>
           <Button
             onClick={() => mutate()}
-            disabled={isPending || !title.trim() || !description.trim()}
+            disabled={isPending || !title.trim() || !description.trim() || !!budgetError}
             className="bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui text-sm"
           >
             {isPending ? "Saving…" : "Save changes"}

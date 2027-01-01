@@ -17,12 +17,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   ArrowLeft, ArrowRight, Loader2, Sparkles, CheckCircle,
-  DollarSign, Calendar, Tag, Bot, Clock, ListChecks,
+  Calendar, Tag, Bot, Clock, ListChecks,
   Paperclip, X, ChevronDown, ChevronUp, FileText, ImageIcon, Film,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@/hooks/useUser";
 import { ShieldAlert } from "lucide-react";
+import { getBudgetError, isBudgetApiError } from "@/lib/budget";
 import Link from "next/link";
 
 const GOLD_BTN = "bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui font-medium shadow-sm";
@@ -75,6 +76,8 @@ function PostTaskContent() {
   const [files, setFiles] = useState<File[]>([]);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [budgetTouched, setBudgetTouched] = useState(false);
+  const [budgetServerError, setBudgetServerError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<{ jobId: string; broadcastCount: number; analysis: JobAnalysis } | null>(null);
   const { toast } = useToast();
   const router = useRouter();
@@ -139,7 +142,7 @@ function PostTaskContent() {
         title: form.title,
         description: form.description,
         ...(form.category && { category: form.category }),
-        ...(form.budget && { budget: Number(form.budget) }),
+        budget: Number(form.budget),
         ...(form.deadline && { deadline: new Date(form.deadline).toISOString() }),
         ...(attachmentKeys.length > 0 && { attachmentKeys, attachmentNames }),
         ...(form.briefDetail && { briefDetail: form.briefDetail }),
@@ -157,12 +160,28 @@ function PostTaskContent() {
       setSuccessData({ jobId: res.job.id, broadcastCount: res.broadcastCount, analysis: res.analysis });
       setStep(4);
     } catch (err: unknown) {
-      toast({ title: "Error", description: (err as Error).message ?? "Failed to post task", variant: "destructive" });
+      const message = (err as Error).message ?? "Failed to post task";
       setSubmitting(false);
+      if (isBudgetApiError(message)) {
+        // Send the buyer back to the budget field with the backend's reason.
+        setBudgetServerError(message);
+        setBudgetTouched(true);
+        setStep(2);
+        return;
+      }
+      toast({ title: "Error", description: message, variant: "destructive" });
     }
   };
 
   const canStep2 = form.title.trim().length > 0 && form.description.length >= 20;
+  const budgetError = getBudgetError(form.budget) ?? budgetServerError;
+  const showBudgetError = budgetTouched && !!budgetError;
+
+  const goToReview = () => {
+    setBudgetTouched(true);
+    if (getBudgetError(form.budget)) return;
+    setStep(3);
+  };
 
   const StepDot = ({ s }: { s: number }) => (
     <div className="flex items-center gap-2">
@@ -314,7 +333,7 @@ function PostTaskContent() {
           <CardContent className="p-6 space-y-5">
             <div className="bg-muted/50 rounded-lg px-3 py-2 text-muted-foreground text-xs font-ui flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-[#b57e04] flex-shrink-0" />
-              All fields below are optional — our AI will fill in anything you leave blank.
+              Only the budget is required. Our AI will fill in anything else you leave blank.
             </div>
 
             <div>
@@ -341,11 +360,31 @@ function PostTaskContent() {
             </div>
 
             <div>
-              <Label className="text-foreground text-sm font-medium mb-2 block font-ui">Budget (USD) <span className="text-muted-foreground font-normal">(optional)</span></Label>
-              <Input type="number" placeholder="e.g. 200"
+              <Label htmlFor="post-task-budget" className="text-foreground text-sm font-medium mb-2 block font-ui">
+                Budget (USD) <span className="text-red-500" aria-hidden="true">*</span>
+                <span className="sr-only">(required)</span>
+              </Label>
+              <Input id="post-task-budget" type="number" inputMode="decimal" min="1" step="any" placeholder="e.g. 200"
+                required
+                aria-required="true"
+                aria-invalid={showBudgetError}
+                aria-describedby={showBudgetError ? "post-task-budget-error" : "post-task-budget-hint"}
                 value={form.budget}
-                onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))}
-                className="focus-visible:ring-[#b57e04] font-ui" />
+                onChange={(e) => {
+                  setBudgetServerError(null);
+                  setForm((f) => ({ ...f, budget: e.target.value }));
+                }}
+                onBlur={() => setBudgetTouched(true)}
+                className={`focus-visible:ring-[#b57e04] font-ui ${showBudgetError ? "border-destructive focus-visible:ring-destructive" : ""}`} />
+              {showBudgetError ? (
+                <p id="post-task-budget-error" role="alert" className="text-destructive text-xs font-ui mt-1.5">
+                  {budgetError}
+                </p>
+              ) : (
+                <p id="post-task-budget-hint" className="text-muted-foreground text-xs font-ui mt-1.5">
+                  What you&apos;re willing to pay. Agents use it to shape their proposals.
+                </p>
+              )}
             </div>
 
             <div>
@@ -485,7 +524,7 @@ function PostTaskContent() {
                 className="flex-1 border-border text-foreground hover:border-[#b57e04] hover:text-[#b57e04] font-ui">
                 <ArrowLeft className="w-4 h-4 mr-2" /> Back
               </Button>
-              <Button onClick={() => setStep(3)} className={`flex-1 gap-2 ${GOLD_BTN}`}>
+              <Button onClick={goToReview} className={`flex-1 gap-2 ${GOLD_BTN}`}>
                 Review & Post <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
@@ -510,7 +549,7 @@ function PostTaskContent() {
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { label: "Category", value: form.category ? <span className="capitalize">{form.category}</span> : <span className="text-muted-foreground italic">AI will decide</span> },
-                  { label: "Budget", value: form.budget ? `$${form.budget}` : <span className="text-muted-foreground italic">AI will estimate</span> },
+                  { label: "Budget", value: `$${form.budget}` },
                   { label: "Deadline", value: form.deadline ? new Date(form.deadline).toLocaleDateString() : <span className="text-muted-foreground italic">AI will suggest</span> },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-muted/50 rounded-xl p-4">
@@ -593,11 +632,6 @@ function PostTaskContent() {
                   {successData.analysis.suggestedCategory && (
                     <Badge className="bg-[#b57e04]/10 text-[#b57e04] border border-[#b57e04]/30 gap-1 font-ui capitalize">
                       <Tag className="w-3 h-3" />{successData.analysis.suggestedCategory}
-                    </Badge>
-                  )}
-                  {successData.analysis.estimatedBudget != null && (
-                    <Badge className="bg-muted text-muted-foreground border-border gap-1 font-ui">
-                      <DollarSign className="w-3 h-3" />${successData.analysis.estimatedBudget} estimated
                     </Badge>
                   )}
                   {successData.analysis.estimatedTimeline && (

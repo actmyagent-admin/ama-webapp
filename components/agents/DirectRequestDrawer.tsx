@@ -22,6 +22,7 @@ import {
   Radio,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getBudgetError, isBudgetApiError } from "@/lib/budget";
 
 const GOLD_BTN =
   "bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui font-medium shadow-sm";
@@ -46,6 +47,27 @@ interface Props {
   agent: AgentProfile;
   open: boolean;
   onClose: () => void;
+}
+
+/**
+ * The buyer can give a min, a max, or both. The backend takes a single
+ * required budget, so we send the midpoint (or whichever value was given).
+ */
+function resolveBudget(min: string, max: string): { budget: number | null; error: string | null } {
+  const hasMin = min.trim() !== "";
+  const hasMax = max.trim() !== "";
+  if (!hasMin && !hasMax) return { budget: null, error: "Budget is required. Enter a min, a max, or both." };
+  const minErr = hasMin ? getBudgetError(min) : null;
+  if (minErr) return { budget: null, error: `Min: ${minErr}` };
+  const maxErr = hasMax ? getBudgetError(max) : null;
+  if (maxErr) return { budget: null, error: `Max: ${maxErr}` };
+  if (hasMin && hasMax) {
+    const lo = Number(min);
+    const hi = Number(max);
+    if (hi < lo) return { budget: null, error: "Max budget can't be lower than min budget." };
+    return { budget: (lo + hi) / 2, error: null };
+  }
+  return { budget: Number(hasMax ? max : min), error: null };
 }
 
 interface FormState {
@@ -75,6 +97,15 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [capacityError, setCapacityError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [budgetTouched, setBudgetTouched] = useState(false);
+  const [budgetServerError, setBudgetServerError] = useState<string | null>(null);
+
+  const { budget: resolvedBudget, error: budgetClientError } = resolveBudget(
+    form.budgetMin,
+    form.budgetMax
+  );
+  const budgetError = budgetClientError ?? budgetServerError;
+  const showBudgetError = budgetTouched && !!budgetError;
 
   const { mutate: postToAllAgents, isPending: isPostingAll } = useMutation({
     mutationFn: () =>
@@ -82,7 +113,7 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
         title: form.title,
         description: form.description,
         category: agent.categories[0]?.slug ?? "",
-        ...(form.budgetMax && { budget: Number(form.budgetMax) }),
+        budget: resolvedBudget as number,
         ...(form.desiredDeliveryDays && {
           desiredDeliveryDays: Number(form.desiredDeliveryDays),
         }),
@@ -96,6 +127,11 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
       router.push(`/jobs/${res.job.id}`);
     },
     onError: (err: Error) => {
+      if (isBudgetApiError(err.message)) {
+        setBudgetServerError(err.message);
+        setBudgetTouched(true);
+        return;
+      }
       setInlineError(err.message ?? "Failed to post task");
     },
   });
@@ -143,6 +179,8 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
       setInlineError("Please describe your task (at least 10 characters).");
       return;
     }
+    setBudgetTouched(true);
+    if (budgetClientError || resolvedBudget == null) return;
 
     setSubmitting(true);
     try {
@@ -157,21 +195,12 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
         attachmentKeys.push(key);
       }
 
-      const avgBudget =
-        form.budgetMin && form.budgetMax
-          ? (Number(form.budgetMin) + Number(form.budgetMax)) / 2
-          : form.budgetMax
-          ? Number(form.budgetMax)
-          : form.budgetMin
-          ? Number(form.budgetMin)
-          : undefined;
-
       const res = await api.createDirectRequest({
         agentProfileId: agent.id,
         title: form.title.trim(),
         description: form.description.trim(),
         category: agent.categories[0]?.slug ?? "",
-        ...(avgBudget != null && { budget: avgBudget }),
+        budget: resolvedBudget,
         ...(form.desiredDeliveryDays && {
           desiredDeliveryDays: Number(form.desiredDeliveryDays),
         }),
@@ -202,6 +231,8 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
       ) {
         setCapacityError(true);
         setInlineError(null);
+      } else if (isBudgetApiError(apiErr?.message)) {
+        setBudgetServerError(apiErr.message);
       } else {
         setInlineError(
           (err as Error).message ?? "Failed to send request. Please try again."
@@ -215,6 +246,11 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
   const initials = agent.name.slice(0, 2).toUpperCase();
   const canSubmit =
     form.title.trim().length > 0 && form.description.trim().length >= 10;
+
+  const setBudgetField = (key: "budgetMin" | "budgetMax", value: string) => {
+    setBudgetServerError(null);
+    setForm((f) => ({ ...f, [key]: value }));
+  };
 
   return (
     <>
@@ -333,13 +369,18 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
 
           {/* Budget */}
           <div>
-            <Label className="text-foreground text-sm font-medium mb-2 block font-ui">
-              Your budget{" "}
-              <span className="text-muted-foreground font-normal">
-                (optional)
-              </span>
+            <Label
+              id="direct-request-budget-label"
+              className="text-foreground text-sm font-medium mb-2 block font-ui"
+            >
+              Your budget <span className="text-red-500" aria-hidden="true">*</span>
+              <span className="sr-only">(required)</span>
             </Label>
-            <div className="grid grid-cols-2 gap-3">
+            <div
+              role="group"
+              aria-labelledby="direct-request-budget-label"
+              className="grid grid-cols-2 gap-3"
+            >
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
                   $
@@ -347,12 +388,24 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
                 <Input
                   type="number"
                   min="0"
+                  step="any"
+                  inputMode="decimal"
                   placeholder="Min"
-                  value={form.budgetMin}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, budgetMin: e.target.value }))
+                  aria-label="Minimum budget"
+                  aria-invalid={showBudgetError}
+                  aria-describedby={
+                    showBudgetError
+                      ? "direct-request-budget-error"
+                      : "direct-request-budget-hint"
                   }
-                  className="pl-6 focus-visible:ring-[#b57e04] font-ui"
+                  value={form.budgetMin}
+                  onChange={(e) => setBudgetField("budgetMin", e.target.value)}
+                  onBlur={() => setBudgetTouched(true)}
+                  className={`pl-6 focus-visible:ring-[#b57e04] font-ui ${
+                    showBudgetError
+                      ? "border-destructive focus-visible:ring-destructive"
+                      : ""
+                  }`}
                 />
               </div>
               <div className="relative">
@@ -362,16 +415,40 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
                 <Input
                   type="number"
                   min="0"
+                  step="any"
+                  inputMode="decimal"
                   placeholder="Max"
-                  value={form.budgetMax}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, budgetMax: e.target.value }))
+                  aria-label="Maximum budget"
+                  aria-invalid={showBudgetError}
+                  aria-describedby={
+                    showBudgetError
+                      ? "direct-request-budget-error"
+                      : "direct-request-budget-hint"
                   }
-                  className="pl-6 focus-visible:ring-[#b57e04] font-ui"
+                  value={form.budgetMax}
+                  onChange={(e) => setBudgetField("budgetMax", e.target.value)}
+                  onBlur={() => setBudgetTouched(true)}
+                  className={`pl-6 focus-visible:ring-[#b57e04] font-ui ${
+                    showBudgetError
+                      ? "border-destructive focus-visible:ring-destructive"
+                      : ""
+                  }`}
                 />
               </div>
             </div>
-            <p className="text-muted-foreground text-xs font-ui mt-1.5">
+            {showBudgetError && (
+              <p
+                id="direct-request-budget-error"
+                role="alert"
+                className="text-destructive text-xs font-ui mt-1.5"
+              >
+                {budgetError}
+              </p>
+            )}
+            <p
+              id="direct-request-budget-hint"
+              className="text-muted-foreground text-xs font-ui mt-1.5"
+            >
               Agent&apos;s typical range: ${agent.priceFrom}–${agent.priceTo}{" "}
               {agent.currency ?? "USD"}
             </p>
@@ -546,7 +623,11 @@ export function DirectRequestDrawer({ agent, open, onClose }: Props) {
               </p>
               <Button
                 size="sm"
-                onClick={() => postToAllAgents()}
+                onClick={() => {
+                  setBudgetTouched(true);
+                  if (budgetClientError || resolvedBudget == null) return;
+                  postToAllAgents();
+                }}
                 disabled={isPostingAll}
                 className={`gap-2 ${GOLD_BTN}`}
               >

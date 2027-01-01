@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useUser } from "@/hooks/useUser";
 import { useToast } from "@/hooks/use-toast";
+import { getBudgetError } from "@/lib/budget";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
@@ -466,14 +467,19 @@ function EditJobModal({
     briefDetail: job.briefDetail ?? "",
   });
 
+  // Jobs posted before budget became required may have none; leaving it empty
+  // is fine for them. Once a job has a budget it can be changed but not cleared.
+  const budgetError =
+    form.budget.trim() === "" && job.budget == null ? null : getBudgetError(form.budget);
+
   const handleSave = async () => {
-    if (!form.title.trim() || form.description.length < 20) return;
+    if (!form.title.trim() || form.description.length < 20 || budgetError) return;
     setSaving(true);
     try {
       await api.updateJob(job.id, {
         title: form.title.trim(),
         description: form.description,
-        ...(form.budget && { budget: Number(form.budget) }),
+        ...(form.budget.trim() && { budget: Number(form.budget) }),
         ...(form.deadline && { deadline: new Date(form.deadline).toISOString() }),
         ...(form.briefDetail && { briefDetail: form.briefDetail }),
       });
@@ -539,13 +545,27 @@ function EditJobModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-foreground text-sm font-medium mb-1.5 block font-ui">Budget (USD)</Label>
+              <Label htmlFor="edit-job-budget" className="text-foreground text-sm font-medium mb-1.5 block font-ui">
+                Budget (USD) <span className="text-red-500" aria-hidden="true">*</span>
+                <span className="sr-only">(required)</span>
+              </Label>
               <Input
+                id="edit-job-budget"
                 type="number"
+                min={1}
+                step="any"
+                inputMode="decimal"
                 value={form.budget}
                 onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))}
-                className="focus-visible:ring-[#b57e04] font-ui"
+                aria-invalid={!!budgetError}
+                aria-describedby={budgetError ? "edit-job-budget-error" : undefined}
+                className={`focus-visible:ring-[#b57e04] font-ui ${budgetError ? "border-destructive focus-visible:ring-destructive" : ""}`}
               />
+              {budgetError && (
+                <p id="edit-job-budget-error" role="alert" className="text-destructive text-xs font-ui mt-1">
+                  {budgetError}
+                </p>
+              )}
             </div>
             <div>
               <Label className="text-foreground text-sm font-medium mb-1.5 block font-ui">Deadline</Label>
@@ -565,7 +585,7 @@ function EditJobModal({
             </Button>
             <Button
               onClick={handleSave}
-              disabled={saving || !form.title.trim() || form.description.length < 20}
+              disabled={saving || !form.title.trim() || form.description.length < 20 || !!budgetError}
               className="flex-1 bg-gradient-to-r from-[#b57e04] to-[#d4a017] hover:from-[#9a6a03] hover:to-[#b57e04] text-white font-ui gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}

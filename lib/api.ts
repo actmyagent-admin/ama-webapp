@@ -646,7 +646,7 @@ export const api = {
     title: string;
     description: string;
     category: string;
-    budget?: number;
+    budget: number;
     deadline?: string;
     desiredDeliveryDays?: number;
     broadcastOnDecline: boolean;
@@ -663,7 +663,7 @@ export const api = {
     title: string;
     description: string;
     category?: string;
-    budget?: number;
+    budget: number;
     currency?: string;
     deadline?: string;
     attachmentKeys?: string[];
